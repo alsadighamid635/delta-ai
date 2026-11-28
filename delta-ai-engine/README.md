@@ -27,8 +27,8 @@ Cybersecurity · Information Security · Linux · Bash · Shell · Kali Linux ·
 
 ```bash
 # Clone the project
-git clone https://github.com/yourname/delta-ai-engine.git
-cd delta-ai-engine
+git clone https://github.com/alsadighamid635/249shadow-AI.git
+cd 249shadow-AI/delta-ai-engine
 
 # Create virtual environment (recommended)
 python3 -m venv venv
@@ -49,8 +49,8 @@ pkg update && pkg install python
 
 # Clone the project
 pkg install git
-git clone https://github.com/yourname/delta-ai-engine.git
-cd delta-ai-engine
+git clone https://github.com/alsadighamid635/249shadow-AI.git
+cd 249shadow-AI/delta-ai-engine
 
 # Install dependencies
 pip install -r requirements.txt
