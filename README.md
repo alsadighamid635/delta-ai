@@ -103,8 +103,8 @@ FastAPI Backend  (/api/*)
 
 ```bash
 # Clone the repository
-git clone https://github.com/alsadighamid635/Cj
-cd Cj
+git clone https://github.com/alsadighamid635/249shadow-AI
+cd 249shadow-AI
 
 # Backend
 cd delta-ai-web/backend
@@ -171,7 +171,7 @@ User question
 ## Project Structure
 
 ```
-Cj/
+249shadow-AI/
 ├── delta-ai-engine/
 │   └── knowledge/
 │       └── knowledge.json     # 60 seeded cybersecurity Q&A entries
