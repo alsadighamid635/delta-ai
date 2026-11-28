@@ -1,0 +1,37 @@
+DELTA AI RENAME DIAGNOSTIC
+PROJECT ROOT: /root/249shadow-AI
+BRANCH: chore/delta-ai-code-rename
+
+PATH EXISTENCE:
+cj-ai: False
+cj-web: False
+delta-ai-engine: True
+delta-ai-web: True
+cj-web/backend/data/cj_web.db: False
+delta-ai-web/backend/data/cj_web.db: False
+delta-ai-web/backend/data/delta_ai.db: True
+
+ROOT DIRECTORIES:
+.agents
+attached_assets
+delta-ai-engine
+delta-ai-web
+
+GIT STATUS:
+
+
+TRACKED TOP-LEVEL PATHS:
+"attached_assets
+.agents
+.gitignore
+.replit
+LICENSE
+README.md
+attached_assets
+delta-ai-engine
+delta-ai-web
+main.py
+pyproject.toml
+render.yaml
+replit.md
+uv.lock
