@@ -1,7 +1,7 @@
 """
 Centralised logger for Delta-Security Web.
 
-All modules call get_logger() to obtain the shared 'cj_web' logger.
+All modules call get_logger() to obtain the shared 'delta_ai' logger.
 setup_logger() is called once at startup (main.py) to attach handlers.
 """
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 def setup_logger(log_file: Path = None) -> logging.Logger:
-    logger = logging.getLogger("cj_web")
+    logger = logging.getLogger("delta_ai")
     logger.setLevel(logging.DEBUG)
     if logger.handlers:
         return logger
@@ -34,4 +34,4 @@ def setup_logger(log_file: Path = None) -> logging.Logger:
 
 
 def get_logger() -> logging.Logger:
-    return logging.getLogger("cj_web")
+    return logging.getLogger("delta_ai")

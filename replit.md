@@ -5,10 +5,10 @@ A bilingual (Arabic/English) cybersecurity AI assistant using a RAG (Retrieval-A
 ## Project structure
 
 ```
-cj-web/
+delta-ai-web/
   backend/    FastAPI server, RAG pipeline, scrapers (port 8000)
   frontend/   React 18 + Vite UI (port 5173)
-cj-ai/        Terminal/CLI version of the assistant
+delta-ai-engine/        Terminal/CLI version of the assistant
 ```
 
 ## How to run
@@ -17,8 +17,8 @@ Two workflows must both be running:
 
 | Workflow | Command | Port |
 |---|---|---|
-| Backend (FastAPI) | `cd cj-web/backend && python main.py` | 8000 |
-| Frontend (Vite) | `cd cj-web/frontend && npm run dev` | 5173 |
+| Backend (FastAPI) | `cd delta-ai-web/backend && python main.py` | 8000 |
+| Frontend (Vite) | `cd delta-ai-web/frontend && npm run dev` | 5173 |
 
 The frontend proxies API calls to the backend. Open the app on port **5173**.
 

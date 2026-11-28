@@ -18,8 +18,8 @@ LOG_FILE = DATA_DIR / "app.log"
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
-# Path to the seeded Q&A knowledge base (shared with cj-ai CLI)
-KNOWLEDGE_FILE = BASE_DIR.parent.parent / "cj-ai" / "knowledge" / "knowledge.json"
+# Path to the seeded Q&A knowledge base (shared with delta-ai-engine CLI)
+KNOWLEDGE_FILE = BASE_DIR.parent.parent / "delta-ai-engine" / "knowledge" / "knowledge.json"
 
 # ── Qdrant Cloud ──────────────────────────────────────────────────────────────
 
@@ -138,7 +138,7 @@ def validate_required_env() -> None:
         missing.append("SESSION_SECRET")
 
     if missing:
-        logging.getLogger("cj_web").error(
+        logging.getLogger("delta_ai").error(
             "Missing required environment variables: %s. "
             "Set them in Replit Secrets and restart.",
             ", ".join(missing),

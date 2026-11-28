@@ -27,8 +27,8 @@ Cybersecurity · Information Security · Linux · Bash · Shell · Kali Linux ·
 
 ```bash
 # Clone the project
-git clone https://github.com/yourname/cj-ai.git
-cd cj-ai
+git clone https://github.com/yourname/delta-ai-engine.git
+cd delta-ai-engine
 
 # Create virtual environment (recommended)
 python3 -m venv venv
@@ -49,8 +49,8 @@ pkg update && pkg install python
 
 # Clone the project
 pkg install git
-git clone https://github.com/yourname/cj-ai.git
-cd cj-ai
+git clone https://github.com/yourname/delta-ai-engine.git
+cd delta-ai-engine
 
 # Install dependencies
 pip install -r requirements.txt
@@ -90,7 +90,7 @@ Type a question and press Enter. Type `exit`, `quit`, or `خروج` to exit.
 ## Project Structure
 
 ```
-cj-ai/
+delta-ai-engine/
 ├── main.py                  # Entry point
 ├── config.py                # Constants, paths, topic keywords
 ├── requirements.txt

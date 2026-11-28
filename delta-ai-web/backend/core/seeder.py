@@ -1,5 +1,5 @@
 """
-Seeds Qdrant with the Q&A knowledge base from cj-ai/knowledge/knowledge.json.
+Seeds Qdrant with the Q&A knowledge base from delta-ai-engine/knowledge/knowledge.json.
 Called once at startup; skips silently if the collection is already populated.
 """
 
