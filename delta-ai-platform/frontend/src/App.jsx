@@ -7,7 +7,7 @@ import {
 
 const TEXT = {
   ar: {
-    nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً",
+    nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً", terminal:"طرفية التنفيذ", terminalOffline:"جسر الطرفية غير متصل", terminalInfo:"لن يتم عرض أو تنفيذ أوامر تجريبية. ستظهر هنا أوامر Ubuntu ومخرجاتها الفعلية بعد ربط جسر Delta Terminal الآمن.", terminalWaiting:"بانتظار ربط الطرفية",
     title:"مرحباً بك في Delta AI", subtitle:"مساحة عملك المحلية للمعرفة والتحليل الأمني.",
     ask:"ما الذي تريد استكشافه اليوم؟", placeholder:"اكتب سؤالك عن الأمن السيبراني...", send:"إرسال",
     suggestions:["ما هو حقن SQL وكيف أحمي تطبيقي؟","اشرح مثلث أمن المعلومات CIA","كيف أستخدم Nmap ضمن نطاق مصرح؟","ما أفضل طريقة لتخزين كلمات المرور؟"],
@@ -24,10 +24,10 @@ const TEXT = {
     online:"واجهة التطبيق جاهزة", offline:"أنت غير متصل. البحث يحتاج إلى النواة المحلية.",
     noResults:"لم أجد معلومات مطابقة في قاعدة المعرفة المحلية بعد. جرّب كلمات أكثر تحديداً.",
     found:"وجدت مواد ذات صلة في قاعدة المعرفة المحلية. هذه نتائج استرجاع وليست إجابة مولّدة.",
-    docs:"مادة", empty:"لا توجد نتائج لعرضها", local:"محلي"
+    docs:"مادة", empty:"لا توجد نتائج لعرضها", 
   },
   en: {
-    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode",
+    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection",
     title:"Welcome to Delta AI", subtitle:"Your local workspace for cybersecurity knowledge and analysis.",
     ask:"What would you like to explore today?", placeholder:"Ask a cybersecurity question...", send:"Send",
     suggestions:["What is SQL injection and how do I prevent it?","Explain the CIA triad","How do I use Nmap within an authorized scope?","What is the safest way to store passwords?"],
@@ -44,7 +44,7 @@ const TEXT = {
     online:"Application shell is ready", offline:"You are offline. Search needs the local core.",
     noResults:"No matching local knowledge was found. Try more specific terms.",
     found:"I found relevant material in the local knowledge base. These are retrieved results, not a generated answer.",
-    docs:"documents", empty:"No results to display", local:"Local"
+    docs:"documents", empty:"No results to display", 
   }
 };
 
@@ -60,6 +60,21 @@ function Brand({ compact = false }) {
   </div>;
 }
 function Dot({ ok }) { return <span className={ok ? "status-dot is-ok" : "status-dot"}/>; }
+
+function TerminalPanel({ t }) {
+  return <section className="terminal-panel" aria-label={t.terminal}>
+    <div className="terminal-panel-header">
+      <div className="terminal-heading"><Terminal size={16}/><strong>{t.terminal}</strong></div>
+      <span className="terminal-connection"><i/>{t.terminalWaiting}</span>
+    </div>
+    <div className="terminal-screen" role="status" aria-live="polite">
+      <div className="terminal-line terminal-muted">DELTA TERMINAL BRIDGE</div>
+      <div className="terminal-line terminal-warning">{t.terminalOffline}</div>
+      <div className="terminal-line terminal-muted">{t.terminalInfo}</div>
+      <div className="terminal-prompt"><span>ubuntu</span>:<span>~</span>$ <b>_</b></div>
+    </div>
+  </section>;
+}
 
 function Message({ item, t, lang }) {
   return <article className={"message-row " + (item.role === "user" ? "message-user" : "message-assistant")}>
@@ -201,7 +216,7 @@ export default function App() {
         </div>
       </header>
 
-      <section className="content-scroll">
+      <TerminalPanel t={t}/>      <section className="content-scroll">
         {page === "chat" ? <div className="chat-page">
           {messages.length === 0 ? <div className="welcome-panel">
             <div className="welcome-eyebrow"><Sparkles size={15}/>{t.security}<span className="eyebrow-line"/></div>
