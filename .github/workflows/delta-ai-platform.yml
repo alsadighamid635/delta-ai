@@ -3,7 +3,9 @@ name: Delta AI local platform
 on:
   push:
     branches:
-      - chore/delta-ai-code-rename
+      - main
+      - "fix/**"
+      - "feature/**"
   pull_request:
     branches:
       - main
@@ -37,6 +39,9 @@ jobs:
       - name: Install frontend dependencies
         working-directory: delta-ai-platform/frontend
         run: npm install --no-audit --no-fund
+      - name: Test PWA service worker
+        working-directory: delta-ai-platform/frontend
+        run: npm test
       - name: Build responsive PWA
         working-directory: delta-ai-platform/frontend
         run: npm run build
