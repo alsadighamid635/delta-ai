@@ -1,0 +1,7 @@
+{
+  "id":"/","name":"Delta AI — Cybersecurity Workspace","short_name":"Delta AI",
+  "description":"Local-first cybersecurity knowledge assistant","lang":"ar","dir":"rtl",
+  "start_url":"/","scope":"/","display":"standalone","display_override":["standalone","minimal-ui"],
+  "orientation":"any","background_color":"#101b1b","theme_color":"#101b1b",
+  "icons":[{"src":"/delta-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

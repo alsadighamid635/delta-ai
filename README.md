@@ -1,200 +1,105 @@
-# Delta AI — Cybersecurity AI Assistant
+# Delta AI
 
-An Arabic/English cybersecurity AI assistant built with a RAG (Retrieval-Augmented Generation) architecture. Users can ask questions about penetration testing, malware analysis, networking, CTF challenges, and more — and receive accurate, context-aware answers in their language.
+**Delta AI is an independent, local-first cybersecurity workspace.** The first release is a responsive Progressive Web App for phones, tablets, laptops, and desktop browsers, backed by a local Python API and SQLite knowledge store.
 
----
+## Current release: v0.1 foundation
 
-## Live Demo
+- Responsive React PWA with Arabic/English interface and RTL/LTR layouts.
+- Installable app shell where the browser supports PWA installation.
+- Local FastAPI service and SQLite knowledge database.
+- Local full-text knowledge retrieval (SQLite FTS5, with a fallback).
+- Bundled starter cybersecurity notes covering the CIA triad, SQL injection prevention, password storage, authorized Nmap use, and patch management.
+- Service worker caches static app resources only. API responses, conversations, and knowledge results are not cached by the service worker.
+- The current chat is transparent local retrieval. **A generative language model has not yet been connected or trained.**
 
-- **Frontend (Vercel):** https://cj-ww1u.onrender.com *(see Vercel project)*
-- **Backend (Render):** https://cj-ww1u.onrender.com
+## Quick start
 
----
-
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| 🤖 Groq LLM | Llama 3.3 70B answers questions with RAG context |
-| 🔍 Vector Search | Qdrant Cloud stores and searches 60+ Q&A entries + scraped articles |
-| 🌐 Bilingual | Automatically detects Arabic or English and responds accordingly |
-| 📰 Auto-learning | Background scheduler scrapes RSS feeds every 6 hours |
-| 🛡️ Scope Guard | Politely declines non-cybersecurity questions |
-| 💬 Session Memory | Conversation history stored in PostgreSQL and used as LLM context |
-
----
-
-## Architecture
-
-```
-User (React frontend)
-        │
-        ▼
-FastAPI Backend  (/api/*)
-        │
-        ├── RAGPipeline
-        │       ├── shell_ref      →  instant tool lookups (nmap, wireshark, …)
-        │       ├── vectorstore    →  Qdrant Cloud (semantic search)
-        │       └── generator      →  Groq LLM (llama-3.3-70b-versatile)
-        │
-        ├── Database (PostgreSQL)  →  sessions, messages, sources, logs
-        └── Scheduler (APScheduler) → RSS / webpage scraping every 6h
-```
-
-### Backend modules
-
-| File | Responsibility |
-|------|---------------|
-| `main.py` | FastAPI app, startup/shutdown lifecycle |
-| `config.py` | All constants and environment variables |
-| `core/rag.py` | End-to-end query pipeline (5-step flow) |
-| `core/generator.py` | Groq LLM call with RAG context injection |
-| `core/vectorstore.py` | Qdrant Cloud wrapper (add, search, delete) |
-| `core/scraper.py` | RSS and webpage fetcher with SSRF protection |
-| `core/seeder.py` | One-time Q&A knowledge seeding at startup |
-| `core/scheduler.py` | Background APScheduler job |
-| `core/security_filter.py` | Keyword-based scope guard |
-| `core/shell_ref.py` | Static reference for common security tools |
-| `database/db.py` | PostgreSQL access (sessions, messages, sources) |
-| `utils/logger.py` | Centralised logging |
-| `utils/text.py` | Text normalization, chunking, language detection |
-| `api/chat.py` | `POST /api/chat` and session management |
-| `api/sources.py` | CRUD for learning sources |
-| `api/admin.py` | Stats endpoint |
-
-### Frontend components
-
-| File | Responsibility |
-|------|---------------|
-| `App.jsx` | Root component — session state, message flow |
-| `api.js` | Fetch wrapper for all backend calls |
-| `components/ChatWindow.jsx` | Message list and loading indicator |
-| `components/MessageBubble.jsx` | Individual message with Markdown rendering |
-| `components/InputBar.jsx` | Auto-resizing textarea, keyboard handling |
-| `components/Sidebar.jsx` | Session list, new chat, navigation |
-| `components/SourcePanel.jsx` | Add/remove/refresh learning sources |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| LLM | [Groq](https://groq.com) — `llama-3.3-70b-versatile` |
-| Vector DB | [Qdrant Cloud](https://qdrant.tech) — cosine similarity, 384-dim |
-| Embeddings | `all-MiniLM-L6-v2` (sentence-transformers, runs locally) |
-| Backend | Python 3.11, FastAPI, Uvicorn, APScheduler |
-| Database | PostgreSQL |
-| Frontend | React 18, Vite, react-markdown, react-syntax-highlighter |
-| Hosting | Render (backend) + Vercel (frontend) — both free tier |
-
----
-
-## Local Development
-
-### Prerequisites
-
-- Python 3.11+
-- Node.js 18+
-- Qdrant Cloud account (free tier)
-- Groq API key (free tier)
-
-### Setup
+### 1. Start the local backend
 
 ```bash
-# Clone the repository
-git clone https://github.com/alsadighamid635/delta-ai
-cd Cj
-
-# Backend
-cd delta-ai-web/backend
-pip install -r requirements.txt
-
-# Set environment variables
-export GROQ_API_KEY=your_key
-export QDRANT_URL=your_cluster_url
-export QDRANT_API_KEY=your_api_key
-
-python main.py   # runs on http://localhost:8000
-
-# Frontend (separate terminal)
-cd delta-ai-web/frontend
-npm install --legacy-peer-deps
-npm run dev      # runs on http://localhost:5173
+cd delta-ai-platform/backend
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+PYTHONPATH=. python -m delta_platform
 ```
 
----
+The API listens on `127.0.0.1:8765`. The default data directory is `~/.local/share/delta-ai`. You can override it with `DELTA_AI_DATA_DIR`.
 
-## Deployment
+### 2. Build the PWA
 
-### Backend → Render
+In another terminal:
 
-1. Connect GitHub repo to Render → **New Web Service**
-2. Root Directory: `delta-ai-web/backend`
-3. Build Command: `pip install -r requirements.txt`
-4. Start Command: `python main.py`
-5. Add environment variables: `GROQ_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`
-6. Enable **Auto-Deploy** in Settings
-
-### Frontend → Vercel
-
-1. Connect GitHub repo to Vercel → **New Project**
-2. Root Directory: `delta-ai-web/frontend`
-3. Add environment variable: `VITE_API_URL=https://<your-render-url>`
-4. Deploy — auto-deploys on every push to `main`
-
----
-
-## RAG Query Flow
-
-```
-User question
-      │
-      ▼
-1. Shell reference lookup  ──► known tool? → return instantly
-      │ no
-      ▼
-2. Qdrant vector search    ──► retrieve top-6 relevant chunks
-      │
-      ▼
-3. Groq LLM generation     ──► answer with context + history
-      │
-      ▼
-4. Scope guard             ──► cybersecurity? → if not, decline politely
-      │
-      ▼
-5. Persist to PostgreSQL + Qdrant chat memory
+```bash
+cd delta-ai-platform/frontend
+npm install
+npm run build
 ```
 
----
+Restart the backend after building. It automatically serves `delta-ai-platform/frontend/dist` when that directory exists. Open:
 
-## Project Structure
-
-```
-Cj/
-├── delta-ai/
-│   └── knowledge/
-│       └── knowledge.json     # 60 seeded cybersecurity Q&A entries
-├── delta-ai-web/
-│   ├── backend/
-│   │   ├── main.py
-│   │   ├── config.py
-│   │   ├── requirements.txt
-│   │   ├── api/               # FastAPI routers
-│   │   ├── core/              # RAG, LLM, vectorstore, scraper
-│   │   ├── database/          # PostgreSQL layer
-│   │   └── utils/             # logger, text helpers
-│   └── frontend/
-│       ├── src/
-│       │   ├── App.jsx
-│       │   ├── api.js
-│       │   └── components/
-│       ├── public/
-│       ├── vercel.json
-│       └── vite.config.js
-└── render.yaml                # Render deployment config
+```text
+http://127.0.0.1:8765
 ```
 
----
+For frontend development, run `npm run dev` in the frontend directory. Vite serves port 5173 and proxies API calls to the backend at port 8765.
 
-*Built by 249shadow — specialized in cybersecurity & information security.*
+## Device support
+
+- **Phones:** responsive narrow layout, touch-sized controls, safe-area spacing, and a slide-out navigation drawer.
+- **Tablets:** adaptive content width and navigation.
+- **Laptops/desktops:** persistent sidebar and centered workspace with wide-screen constraints.
+- **Installable PWA:** use the browser's install action on localhost or HTTPS when supported.
+
+The UI is designed for these screen classes. Physical device/browser testing remains necessary before claiming certification across all devices.
+
+## Local-first architecture
+
+```text
+Phone / Tablet / Laptop browser (PWA)
+                 |
+          Local FastAPI API
+                 |
+       Chat + Knowledge services
+                 |
+           SQLite / FTS5
+
+Future integration:
+Delta Terminal Bridge (separate local process)
+Termux runner / Ubuntu proot runner
+Local language model (research track)
+```
+
+See:
+- [Product vision](docs/PRODUCT_VISION.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Execution security](docs/EXECUTION_SECURITY.md)
+- [Roadmap](docs/ROADMAP.md)
+- [PWA setup and limitations](delta-ai-platform/frontend/README.md)
+
+## Project areas
+
+- `delta-ai-platform/backend`: new local-first API and SQLite core.
+- `delta-ai-platform/frontend`: new responsive PWA.
+- `delta-ai/`: existing local CLI engine, preserved during migration.
+- `delta-ai-web/`: legacy web application, preserved for compatibility and data migration planning.
+
+No existing databases or legacy application data are removed by the v0.1 foundation.
+
+## Security and limitations
+
+- The backend binds to loopback (`127.0.0.1`) by default.
+- Do not expose it to a LAN or the public internet without adding and reviewing authentication, origin controls, and transport security.
+- The PWA service worker does not cache API requests.
+- The current version does not execute terminal commands.
+- Terminal integration will be implemented as a separate, authenticated, allowlisted bridge with explicit approval for system changes.
+- proot is not a complete security sandbox.
+- The local language model is not yet available; no hosted LLM or pretrained weights are silently used.
+
+## Development checks
+
+GitHub Actions runs:
+- Python backend unit tests.
+- Production build of the responsive PWA.
+
+A passing CI build does not replace testing on physical phones, tablets, and desktop browsers.
