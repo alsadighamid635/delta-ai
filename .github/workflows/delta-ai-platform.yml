@@ -26,3 +26,17 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m unittest discover -s tests -v
+
+  responsive-pwa-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        working-directory: delta-ai-platform/frontend
+        run: npm install --no-audit --no-fund
+      - name: Build responsive PWA
+        working-directory: delta-ai-platform/frontend
+        run: npm run build

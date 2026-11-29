@@ -219,3 +219,7 @@ __marimo__/
 *.db-shm
 *.db-wal
 *.db-journal
+
+# Delta AI PWA build artifacts
+node_modules/
+delta-ai-platform/frontend/dist/

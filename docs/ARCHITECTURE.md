@@ -28,6 +28,8 @@ Mobile browser / Desktop browser / installed PWA
 
 ### 1. Client application
 
+The first standalone client is implemented in `delta-ai-platform/frontend` as a responsive React PWA. The local backend serves its production build from `frontend/dist` when present. The older `delta-ai-web` client remains preserved during migration.
+
 - Responsive React PWA, with accessible mobile and desktop layouts.
 - Arabic/English interface and right-to-left support.
 - Communicates only with documented API contracts.

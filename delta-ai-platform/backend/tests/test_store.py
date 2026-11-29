@@ -25,6 +25,13 @@ class KnowledgeStoreTests(unittest.TestCase):
         self.assertEqual(results[0]["id"], identifier)
         self.assertEqual(results[0]["source"], "local test fixture")
 
+    def test_count_documents_tracks_insertions_and_updates(self):
+        self.assertEqual(self.store.count_documents(), 0)
+        self.store.add_document("First", "Local security note", document_id="stable-id")
+        self.assertEqual(self.store.count_documents(), 1)
+        self.store.add_document("Updated", "Updated security note", document_id="stable-id")
+        self.assertEqual(self.store.count_documents(), 1)
+
     def test_query_is_treated_as_terms_not_fts_syntax(self):
         self.store.add_document("Web security", "SQL injection prevention basics.")
         results = self.store.search('" OR * :')

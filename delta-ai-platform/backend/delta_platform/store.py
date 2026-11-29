@@ -75,6 +75,13 @@ class KnowledgeStore:
                 # Some embedded SQLite builds omit FTS5. The app remains usable.
                 self.search_engine = "like"
 
+    def count_documents(self) -> int:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT COUNT(*) AS total FROM knowledge_documents"
+            ).fetchone()
+        return int(row["total"])
+
     def add_document(
         self, title: str, content: str, source: str = "", document_id: str | None = None
     ) -> str:
