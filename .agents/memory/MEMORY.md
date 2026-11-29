@@ -1,2 +1,2 @@
-- [Delta-Security routing order](cj-ai-routing.md) — KB/command lookup must happen BEFORE the scope filter, or valid KB entries get wrongly rejected.
-- [Delta-Security web stack](cj-web-stack.md) — FastAPI+Qdrant backend (8000) + React/Vite frontend (5173); real JWT per-user auth; OG link-preview needs prod domain after deploy.
+- [Delta AI routing order](delta-ai-routing.md) — KB/command lookup must happen BEFORE the scope filter, or valid KB entries get wrongly rejected.
+- [Delta AI web stack](delta-ai-web-stack.md) — FastAPI+Qdrant backend (8000) + React/Vite frontend (5173); real JWT per-user auth; OG link-preview needs prod domain after deploy.

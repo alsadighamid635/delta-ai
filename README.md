@@ -1,4 +1,4 @@
-# Delta-Security — Cybersecurity AI Assistant
+# Delta AI — Cybersecurity AI Assistant
 
 An Arabic/English cybersecurity AI assistant built with a RAG (Retrieval-Augmented Generation) architecture. Users can ask questions about penetration testing, malware analysis, networking, CTF challenges, and more — and receive accurate, context-aware answers in their language.
 
@@ -103,11 +103,11 @@ FastAPI Backend  (/api/*)
 
 ```bash
 # Clone the repository
-git clone https://github.com/alsadighamid635/Cj
+git clone https://github.com/alsadighamid635/delta-ai
 cd Cj
 
 # Backend
-cd cj-web/backend
+cd delta-ai-web/backend
 pip install -r requirements.txt
 
 # Set environment variables
@@ -118,7 +118,7 @@ export QDRANT_API_KEY=your_api_key
 python main.py   # runs on http://localhost:8000
 
 # Frontend (separate terminal)
-cd cj-web/frontend
+cd delta-ai-web/frontend
 npm install --legacy-peer-deps
 npm run dev      # runs on http://localhost:5173
 ```
@@ -130,7 +130,7 @@ npm run dev      # runs on http://localhost:5173
 ### Backend → Render
 
 1. Connect GitHub repo to Render → **New Web Service**
-2. Root Directory: `cj-web/backend`
+2. Root Directory: `delta-ai-web/backend`
 3. Build Command: `pip install -r requirements.txt`
 4. Start Command: `python main.py`
 5. Add environment variables: `GROQ_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`
@@ -139,7 +139,7 @@ npm run dev      # runs on http://localhost:5173
 ### Frontend → Vercel
 
 1. Connect GitHub repo to Vercel → **New Project**
-2. Root Directory: `cj-web/frontend`
+2. Root Directory: `delta-ai-web/frontend`
 3. Add environment variable: `VITE_API_URL=https://<your-render-url>`
 4. Deploy — auto-deploys on every push to `main`
 
@@ -172,10 +172,10 @@ User question
 
 ```
 Cj/
-├── cj-ai/
+├── delta-ai/
 │   └── knowledge/
 │       └── knowledge.json     # 60 seeded cybersecurity Q&A entries
-├── cj-web/
+├── delta-ai-web/
 │   ├── backend/
 │   │   ├── main.py
 │   │   ├── config.py
