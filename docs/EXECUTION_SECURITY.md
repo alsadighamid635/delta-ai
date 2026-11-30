@@ -2,20 +2,13 @@
 
 ## Security boundary
 
-Chat text is untrusted input. Retrieved documents, uploaded files, command output, and terminal logs are also untrusted data. None of these sources may override application policy or become executable instructions by themselves.
+Natural-language requests, retrieved documents, uploaded files, command output, and terminal logs are untrusted data. None may override policy or become executable instructions by themselves.
 
-The web application must never execute arbitrary shell strings. Device execution is delegated to the separate Delta Terminal Bridge.
+The language engine must never execute arbitrary shell strings. All execution is delegated to a narrow, local execution engine with environment-specific adapters.
 
-## Bridge defaults
+## Mandatory approval rule
 
-- Listen on 127.0.0.1 only.
-- Generate a high-entropy local pairing secret on the device; never commit it or send it to a hosted service.
-- Require authentication on every request.
-- Validate Host and Origin where applicable and reject cross-origin browser requests.
-- Do not enable CORS wildcard access.
-- Do not expose the bridge through a public tunnel or public interface.
-- Use request size limits, strict schemas, rate limits, timeouts, and bounded output.
-- Keep an append-only local audit record with timestamp, selected environment, executable, arguments, exit code, duration, and truncation indicators. Avoid logging secrets or full sensitive file contents.
+**Every command execution requires explicit user approval**, including read-only diagnostics. Before execution, show the exact executable and arguments, target environment, working directory, purpose, expected effect, risk level, and any data exposure. Approval applies only to that exact operation; changing an argument or target requires a new approval.
 
 ## Command model
 
@@ -25,45 +18,29 @@ Represent each operation as a structured command specification, not a shell comm
 - executable: exact allowlisted executable
 - args: validated argument array
 - working directory: approved directory only
-- timeout: bounded by policy
-- output limit: bounded by policy
-- risk category and approval requirement
+- timeout and output limits
+- risk category and approval record
 
-Use process APIs that pass an executable and argument array without invoking a shell. Reject shell metacharacters and unknown executables. Validate paths after canonicalization and prevent path traversal and symlink escapes.
+Use process APIs that pass an executable and argument array without invoking a shell. Reject unknown executables and unsupported argument combinations. Validate paths after canonicalization and prevent path traversal and symlink escapes.
 
-## Permission tiers
+## Default restrictions
 
-### Tier 0 — safe read-only diagnostics
+- No unrestricted shell, pipelines, redirections, background jobs, or arbitrary scripts.
+- No automatic package installation or configuration changes.
+- No automatic deletion, reset, firmware flashing, bootloader unlock, or data wipe.
+- No FRP bypass, account-lock circumvention, or anti-theft evasion.
+- No public network listener or remote command endpoint in the initial CLI.
+- Network scans require a declared authorized scope and a separate approval.
+- proot is a compatibility environment, not a complete security sandbox.
 
-May run automatically only when the exact operation and arguments are on the allowlist. Examples include selected system-version, disk-usage, and directory-listing diagnostics with bounded paths.
+## Audit and resource limits
 
-### Tier 1 — local changes
+Record timestamp, environment, exact executable and arguments, approval decision, exit code, duration, and bounded output metadata. Redact secrets and avoid storing unnecessary personal data. Enforce timeouts, output limits, concurrency limits, cancellation, and process cleanup.
 
-Installing packages, editing configuration, creating files, changing permissions, and similar operations require a clear preview and explicit user approval for that operation.
+## v0.1 boundary
 
-### Tier 2 — destructive or privileged actions
+The v0.1 CLI performs only built-in read-only environment reporting and local SQLite audit logging. It does not execute external programs, invoke ADB/Fastboot/Nmap, scan networks, modify device state, or alter user files outside its own data directory.
 
-Deletion, recursive changes, privilege escalation, credential access, firewall changes, and other high-impact actions are denied by default or require a separate high-friction approval flow. Root access is not part of the initial MVP.
+## Required security tests
 
-Network scanning and other security tools require the user to establish authorization and scope. The bridge must not infer permission from a natural-language request alone.
-
-## Resource limits
-
-The initial bridge must enforce:
-- Per-command timeout.
-- Maximum stdout and stderr bytes.
-- Maximum concurrent processes.
-- Maximum agent steps and retries.
-- Approved working directories.
-- Environment-specific executable allowlists.
-- Cancellation and process cleanup.
-
-proot is a compatibility environment, not a complete security sandbox. Do not claim that it isolates hostile commands from the Android device.
-
-## MVP execution scope
-
-The first bridge release is read-only and limited to known diagnostics. Package installation, file modification, arbitrary scripts, pipelines, redirections, background jobs, and unrestricted interactive shells are out of scope until explicit approval and isolation designs are implemented.
-
-## Testing requirements
-
-Test authentication failures, invalid origins, command allowlist bypasses, argument injection, path traversal, symlink escapes, timeouts, output truncation, cancellation, environment selection, audit logging, and approval enforcement. Include dry-run tests and ensure untrusted command output cannot modify the policy.
+Test approval enforcement, argument injection, shell metacharacters, path traversal, symlink escapes, timeout handling, output truncation, cancellation, environment selection, audit integrity, and untrusted output handling before enabling the execution engine.
