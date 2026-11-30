@@ -32,6 +32,9 @@ router = APIRouter(prefix="/api/v1/terminal", tags=["persistent terminal"])
 MAX_SESSIONS = 4
 MAX_SCROLLBACK_BYTES = 256 * 1024
 SESSION_IDLE_SECONDS = 8 * 60 * 60
+# Keep disconnected sessions briefly so a dropped WebSocket can reconnect,
+# then reclaim their PTYs instead of exhausting the four-session limit.
+SESSION_DISCONNECTED_SECONDS = 60
 MIN_TERMINAL_COLS = 20
 MAX_TERMINAL_COLS = 300
 MIN_TERMINAL_ROWS = 5
@@ -86,7 +89,13 @@ class PersistentTerminalManager:
         expired: list[str] = []
         with self._lock:
             for session_id, session in self._sessions.items():
-                if now - session.last_activity > SESSION_IDLE_SECONDS or session.process.poll() is not None:
+                disconnected_at = max(session.created_at, session.last_activity)
+                disconnected_too_long = (
+                    not session.attached
+                    and now - disconnected_at > SESSION_DISCONNECTED_SECONDS
+                )
+                idle_too_long = now - session.last_activity > SESSION_IDLE_SECONDS
+                if disconnected_too_long or idle_too_long or session.process.poll() is not None:
                     expired.append(session_id)
         for session_id in expired:
             self.close_session(session_id)
