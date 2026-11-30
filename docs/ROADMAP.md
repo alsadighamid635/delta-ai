@@ -1,67 +1,66 @@
 # Delta AI — Development Roadmap
 
-This roadmap is capability-based. A phase is complete only after its acceptance tests pass and its setup instructions are reproducible.
+A capability is complete only after its tests pass, installation instructions are reproducible, and platform limitations are documented. Releases are committed to `main` after review and verification.
 
-## Foundation — v0.1
+## v0.1.0 — Local CLI foundation
 
-- Audit the existing CLI, web backend, frontend, dependencies, and stored data.
-- Establish product, architecture, and execution-security contracts.
-- Create a clean local-first application core and versioned API.
-- Add SQLite schema migrations and FTS5 knowledge retrieval.
-- Keep legacy services available for reference until replacements are validated.
-- Add automated tests and a documented local smoke test.
+- Dependency-free Python CLI and interactive command loop.
+- Local SQLite audit log.
+- Read-only platform and optional-tool discovery.
+- Separate installation instructions for Ubuntu and native Termux.
+- Safe fast-forward update launcher that refuses dirty working trees.
 
-Acceptance: application starts without cloud API keys; health endpoint works; local knowledge can be searched; existing data is not altered.
+Acceptance: CLI starts on supported Python, reports version and environment, persists local audit events, and does not execute discovered tools or arbitrary shell commands.
 
-## Cybersecurity workspace — v0.2
+## v0.2 — Platform and capability layer
 
-- Organize cybersecurity knowledge by topic, risk, source, and date.
-- Add local import, validation, deduplication, and export.
-- Provide source-aware search and structured analysis templates.
-- Add defensive workflows for host, network, web, and configuration review.
+- Explicit Termux, Ubuntu, PRoot, architecture, and permission detection.
+- Structured capability report and diagnostics export.
+- Database migrations, backup, restore, and local knowledge schema.
 
-Acceptance: answers distinguish sourced facts from general explanation and clearly state uncertainty.
+## v0.3 — USB / OTG discovery
 
-## Analysis engine — v0.3
+- Research Android USB Host API and Termux USB access options.
+- Add a permission-aware device discovery bridge where technically supported.
+- Read USB VID/PID and connection mode without claiming chipset details that are not exposed.
 
-- Introduce tool adapters and typed result objects.
-- Parse and normalize user-provided scan outputs and logs.
-- Produce reproducible findings with evidence, severity rationale, and remediation.
-- Add authorization and scope records for active testing workflows.
+## v0.4 — ADB diagnostics
 
-Acceptance: analysis can run on saved sample data without launching network activity.
+- Detect ADB availability and attached authorized devices.
+- Collect bounded, read-only device/build information.
+- Parse diagnostic output and produce a local report.
 
-## Delta Terminal Bridge — v0.4
+## v0.5 — Fastboot and recovery diagnostics
 
-- Separate Termux bridge process and authenticated local pairing.
-- Add explicit Termux and Ubuntu proot runners.
-- Start with allowlisted read-only diagnostics only.
-- Add audit logs, cancellation, timeouts, output limits, and security tests.
+- Identify supported Fastboot states and safe read-only information.
+- Provide model-specific official recovery guidance.
+- No automatic unlock, flashing, wipe, or reset.
 
-Acceptance: no arbitrary shell execution; unsupported or unsafe requests are rejected.
+## v0.6 — Android common-problem knowledge
 
-## Multi-step assistant — v0.5
+- Build verified troubleshooting workflows for boot loops, connectivity, storage, app faults, and supported recovery paths.
+- Require explicit approval for any state-changing action.
 
-- Add bounded task planning and tool selection.
-- Require approval for any operation that changes system state.
-- Add recovery and retry policies with strict step limits.
+## v0.7 — Cybersecurity assessment engine
 
-Acceptance: every step is visible, explainable, and auditable.
+- Authorized scope records and asset inventory.
+- Offline parsing of saved scan results first; controlled active discovery later.
+- Evidence-based findings, severity rationale, and remediation.
 
-## Local language research — v0.6+
+## v0.8 — Local language and knowledge engine
 
-- Build a tokenizer and small language-model experiments from scratch.
-- Keep training data, checkpoints, and evaluation local and documented.
-- Benchmark memory, storage, and latency on supported hardware.
-- Do not claim general-purpose reasoning until measured evaluations justify it.
+- Tokenizer and small language-model experiments from scratch.
+- Local training data, checkpoints, and measurable evaluations.
+- No pretrained weights or cloud inference dependency.
 
-## Product hardening — v1.0
+## v0.9 — Integration and hardening
 
-- Stable desktop/mobile PWA.
-- Documented backup, restore, update, and migration processes.
-- Accessibility, security review, automated tests, and installation guide.
-- Optional native clients and optional hosted deployment adapters.
+- Unified reports, backup/restore, compatibility matrix, security review, and optional local GUI client.
 
-## Current hardware note
+## v1.0 — Stable release
 
-The current development phone runs a 32-bit ARM userspace with limited memory. The first release must therefore avoid heavy ML frameworks and large model downloads. The architecture remains portable to 64-bit ARM and desktop systems, but support claims require testing on each target.
+- Documented support matrix, installation/update process, tests on physical devices, and verified repair/security workflows.
+
+## Hardware constraint
+
+The initial phone environment uses 32-bit ARM userspace with limited memory. Keep the foundation lightweight and standard-library-first. Heavy frameworks and large model downloads are not suitable assumptions.
