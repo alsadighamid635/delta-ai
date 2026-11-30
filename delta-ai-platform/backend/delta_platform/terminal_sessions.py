@@ -263,9 +263,10 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
                 return
             session.attached = True
         await websocket.send_json({"type": "ready", "session_id": session.id, "pid": session.process.pid})
-        buffered = session.snapshot_output()
-        if buffered:
-            await websocket.send_text(buffered.decode("utf-8", errors="replace"))
+        if auth_message.get("replay", True):
+            buffered = session.snapshot_output()
+            if buffered:
+                await websocket.send_text(buffered.decode("utf-8", errors="replace"))
 
         loop = asyncio.get_running_loop()
         stopped = asyncio.Event()
