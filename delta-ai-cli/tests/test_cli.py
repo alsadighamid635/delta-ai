@@ -59,6 +59,19 @@ def test_detects_ubuntu_proot_even_with_inherited_termux_prefix():
     assert "does not imply Android host privileges" in result["uid_scope"]
 
 
+def test_detects_termux_tools_in_path_without_prefix_variable():
+    result = detect_environment(
+        env={
+            "PATH": "/usr/local/bin:/data/data/com.termux/files/usr/bin:/usr/bin",
+            "PROOT_DISTRO": "ubuntu",
+        },
+        os_release={"ID": "ubuntu", "PRETTY_NAME": "Ubuntu 24.04.5 LTS"},
+        kernel_release="6.17.0-PRoot-Distro",
+    )
+    assert result["runtime"] == "ubuntu-proot"
+    assert result["termux_prefix_visible"] is True
+
+
 def test_detects_native_termux():
     result = detect_environment(
         env={"TERMUX_VERSION": "0.119.0", "PREFIX": "/data/data/com.termux/files/usr"},
