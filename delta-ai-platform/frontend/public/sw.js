@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "delta-ai-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const APP_SHELL = ["/", "/manifest.webmanifest", "/delta-icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -31,6 +31,10 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
+    // Only the public application root is an offline document. Do not cache
+    // arbitrary same-origin routes, which may later contain private pages.
+    if (url.pathname !== "/") return;
+
     event.respondWith(
       fetch(request)
         .then((response) => {
