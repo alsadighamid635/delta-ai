@@ -10,7 +10,7 @@ trap 'rm -f "$TMP"' EXIT
 cat > "$TMP" <<EOF
 #!/data/data/com.termux/files/usr/bin/bash
 set -Eeuo pipefail
-DELTA_AI_ROOT="${DELTA_AI_ROOT:-$ROOT_Q}"
+DELTA_AI_ROOT="\${DELTA_AI_ROOT:-$ROOT_Q}"
 export DELTA_AI_ROOT
 exec bash "$DELTA_AI_ROOT/scripts/delta-ai" "\$@"
 EOF
