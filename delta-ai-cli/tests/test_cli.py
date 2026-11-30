@@ -1,4 +1,5 @@
 import json
+import os
 
 from delta_ai_cli import __version__
 from delta_ai_cli.app import dispatch, main
@@ -225,3 +226,29 @@ def test_restore_rejects_invalid_backup_without_creating_target(tmp_path):
     else:
         raise AssertionError("invalid backup must be rejected")
     assert not destination.exists()
+
+
+def test_database_and_backup_permissions_are_private(monkeypatch, tmp_path):
+    if os.name != "posix":
+        return
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path / "private-state"))
+    with connect():
+        pass
+    database = data_dir() / "delta-ai-cli.sqlite3"
+    backup = backup_database(tmp_path / "private-backup.sqlite3")
+    assert database.stat().st_mode & 0o777 == 0o600
+    assert data_dir().stat().st_mode & 0o777 == 0o700
+    assert backup.stat().st_mode & 0o777 == 0o600
+
+
+def test_interactive_db_backup_and_restore_commands(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path / "live"))
+    backup = tmp_path / "cli-backup.sqlite3"
+    restored = tmp_path / "cli-restored.sqlite3"
+    assert dispatch('db backup "{0}"'.format(backup)) is True
+    assert dispatch('db restore "{0}" "{1}"'.format(backup, restored)) is True
+    output = capsys.readouterr().out
+    assert "Database backup created:" in output
+    assert "Backup restored to a separate database file:" in output
+    assert "The active database was not replaced." in output
+    assert restored.is_file()
