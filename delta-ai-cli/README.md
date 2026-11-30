@@ -39,3 +39,16 @@ From the repository root:
 ```bash
 PYTHONPATH=delta-ai-cli python3 -m pytest -q delta-ai-cli/tests
 ```
+
+
+## Local database safety (v0.2 work)
+
+SQLite schema migrations use `PRAGMA user_version` and run automatically when the local database is opened. The current schema version is 2 and includes the audit log plus a structured local knowledge store (`knowledge_items`, `knowledge_sources`, `knowledge_tags`, and their relationship table). New knowledge records are not populated automatically; source trust defaults to `unverified`.
+
+Interactive database commands:
+
+- `db status` — show the active database path and audit-event count.
+- `db backup "PATH"` — create a consistent SQLite backup using SQLite's backup API.
+- `db restore "BACKUP_PATH" "NEW_DATABASE_PATH"` — validate and restore into a new file.
+
+Backup and restore refuse to overwrite existing paths. Restore never replaces the active database; it creates a separate database file for inspection and deliberate use. The destination directory must already exist. Keep backups in a private location because they may contain local audit and knowledge data.
