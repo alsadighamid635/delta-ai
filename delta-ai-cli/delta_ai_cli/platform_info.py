@@ -28,11 +28,7 @@ def detect_environment(
         distro = os_release
 
     distro_id = str(distro.get("ID", "unknown")).strip().lower() or "unknown"
-    distro_name = (
-        distro.get("PRETTY_NAME")
-        or distro.get("NAME")
-        or distro_id
-    )
+    distro_name = distro.get("PRETTY_NAME") or distro.get("NAME") or distro_id
 
     has_proot_marker = (
         any(key.startswith("PROOT_") for key in values)
@@ -62,6 +58,7 @@ def detect_environment(
         "kernel_release": release or "unknown",
         "termux_prefix_visible": termux_prefix,
         "effective_uid": effective_uid,
-        "is_root": effective_uid == 0 if effective_uid is not None else None,
+        "uid_is_zero": effective_uid == 0 if effective_uid is not None else None,
+        "uid_scope": "current userspace only; does not imply Android host privileges",
         "usb_access": "not_tested",
     }
