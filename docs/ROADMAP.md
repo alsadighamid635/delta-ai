@@ -17,8 +17,9 @@ Acceptance: CLI starts on supported Python, reports version and environment, per
 - [x] Initial runtime classification for native Termux, Ubuntu, and Ubuntu under PRoot.
 - [x] Distribution, effective UID, root indicator, and inherited Termux-prefix visibility in JSON diagnostics.
 - [x] Explicitly report USB access as not tested; do not infer hardware permissions from environment markers.
+- [x] Add versioned capability fields to diagnostics (schema version 1).
+- [x] Add explicit JSON diagnostics export that refuses to overwrite existing files.
 - [ ] Validate detection on native Termux and Ubuntu PRoot installations.
-- [ ] Add a stable capability schema and diagnostics export.
 - [ ] Add database migrations, backup, restore, and local knowledge schema.
 
 ## v0.3 — USB / OTG discovery
