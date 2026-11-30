@@ -9,7 +9,11 @@ import sys
 
 from . import __version__
 from .diagnostics import collect, export_report
-from .storage import (\n    add_knowledge_item, backup_database, data_dir, delete_knowledge_item,\n    event_count, get_knowledge_item, list_knowledge_items, record_event,\n    restore_database, search_knowledge_items,\n)
+from .storage import (
+    add_knowledge_item, backup_database, data_dir, delete_knowledge_item,
+    event_count, get_knowledge_item, list_knowledge_items, record_event,
+    restore_database, search_knowledge_items,
+)
 
 BANNER = r"""
  ____       _ _          _    ___
@@ -25,8 +29,10 @@ HELP = """Available commands:
   status     Show version, platform and local data location
   doctor     Run read-only environment diagnostics
   db         Show database status; use 'db backup PATH' or 'db restore BACKUP PATH'
+  knowledge  Manage local notes: add, list, search, show, delete
   exit       Exit Delta AI
 
+Knowledge is stored locally in SQLite. Deletion requires confirmation.
 Safety: diagnostics are read-only. External commands and device operations
 are not executed automatically and require a later approval-controlled adapter.
 """
@@ -112,7 +118,7 @@ def dispatch(command: str) -> bool:
                 else:
                     print("#{id} [{item_type}] {title}".format(**item))
                     print("Created:", item["created_at"])
-                    print("\\n" + item["content"])
+                    print("\n" + item["content"])
             elif action == "delete" and len(parts) == 3:
                 item_id = int(parts[2])
                 item = get_knowledge_item(item_id)
