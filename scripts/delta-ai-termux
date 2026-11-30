@@ -1,0 +1,4 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -Eeuo pipefail
+command -v proot-distro >/dev/null 2>&1 || { echo "proot-distro is not installed in Termux." >&2; exit 1; }
+exec proot-distro login ubuntu2404 --shared-tmp -- /usr/local/bin/delta-ai "$@"
