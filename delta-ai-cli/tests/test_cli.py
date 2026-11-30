@@ -252,3 +252,85 @@ def test_interactive_db_backup_and_restore_commands(monkeypatch, tmp_path, capsy
     assert "Backup restored to a separate database file:" in output
     assert "The active database was not replaced." in output
     assert restored.is_file()
+
+
+
+def test_knowledge_add_show_list_and_search(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    item_id = add_knowledge_item("SQLite basics", "SQLite stores local structured data", "lesson")
+    assert item_id == 1
+    assert get_knowledge_item(item_id)["content"] == "SQLite stores local structured data"
+    assert list_knowledge_items()[0]["title"] == "SQLite basics"
+    assert search_knowledge_items("structured")[0]["id"] == item_id
+    assert event_count() == 1
+
+
+def test_knowledge_search_treats_wildcards_as_literal_text(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    add_knowledge_item("Percent % sign", "An underscore _ is literal")
+    assert len(search_knowledge_items("%")) == 1
+    assert len(search_knowledge_items("_")) == 1
+    assert search_knowledge_items("missing") == []
+
+
+def test_knowledge_rejects_empty_and_oversized_values(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    for values in (("", "content", "note"), ("title", "  ", "note")):
+        try:
+            add_knowledge_item(*values)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("empty knowledge values must be rejected")
+    try:
+        add_knowledge_item("x" * 201, "content")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("oversized title must be rejected")
+
+
+def test_knowledge_delete_returns_false_for_missing_and_audits_success(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    item_id = add_knowledge_item("Temporary", "Remove me")
+    assert delete_knowledge_item(item_id) is True
+    assert delete_knowledge_item(item_id) is False
+    assert get_knowledge_item(item_id) is None
+    assert event_count() == 2
+
+
+def test_knowledge_commands_add_list_search_show_and_confirm_delete(
+    monkeypatch, tmp_path, capsys
+):
+    import builtins
+
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    assert dispatch('knowledge add "Network note" "Check DNS resolution" reference') is True
+    assert dispatch("knowledge list") is True
+    assert dispatch('knowledge search "DNS"') is True
+    assert dispatch("knowledge show 1") is True
+    monkeypatch.setattr(builtins, "input", lambda prompt: "no")
+    assert dispatch("knowledge delete 1") is True
+    assert get_knowledge_item(1) is not None
+    monkeypatch.setattr(builtins, "input", lambda prompt: "yes")
+    assert dispatch("knowledge delete 1") is True
+    assert get_knowledge_item(1) is None
+    output = capsys.readouterr().out
+    assert "Knowledge item added. ID: 1" in output
+    assert "Network note" in output
+    assert "Check DNS resolution" in output
+    assert "Deletion cancelled." in output
+    assert "Knowledge item deleted." in output
+
+
+def test_knowledge_list_limit_is_bounded(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    for number in range(3):
+        add_knowledge_item("Item {0}".format(number), "Content")
+    assert len(list_knowledge_items(2)) == 2
+    try:
+        list_knowledge_items(101)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list limit above 100 must be rejected")
