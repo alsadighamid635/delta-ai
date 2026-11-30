@@ -7,7 +7,7 @@ import {
 
 const TEXT = {
   ar: {
-    nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً", terminal:"طرفية التنفيذ", terminalOffline:"جسر الطرفية غير متصل", terminalInfo:"لن يتم عرض أو تنفيذ أوامر تجريبية. ستظهر هنا أوامر Ubuntu ومخرجاتها الفعلية بعد ربط جسر Delta Terminal الآمن.", terminalWaiting:"بانتظار ربط الطرفية", terminalConnected:"جسر الطرفية المحلي متصل", terminalCommandLabel:"أمر Ubuntu", terminalCommandPlaceholder:"اكتب أمر Ubuntu ثم اضغط Enter للتنفيذ...", terminalPropose:"تنفيذ الأمر", terminalApprove:"موافقة وتنفيذ", terminalReject:"رفض", terminalPending:"بانتظار موافقتك", terminalRunning:"قيد التنفيذ", terminalCompleted:"اكتمل التنفيذ", terminalFailed:"فشل التنفيذ", terminalRejected:"تم رفض الأمر", terminalTimedOut:"انتهت مهلة التنفيذ", terminalStop:"إيقاف", terminalOutput:"المخرجات الفعلية", terminalPlannerNote:"محرك اللغة غير مهيأ بعد؛ أدخل أمر Ubuntu مباشراً. اضغط Enter للتنفيذ أو Shift + Enter لسطر جديد.", terminalNoOutput:"لا توجد مخرجات بعد", terminalError:"تعذر الاتصال بجسر الطرفية المحلي.",
+    nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً", terminal:"طرفية التنفيذ", terminalOffline:"جسر الطرفية غير متصل", terminalInfo:"لن يتم عرض أو تنفيذ أوامر تجريبية. ستظهر هنا أوامر Ubuntu ومخرجاتها الفعلية بعد ربط جسر Delta Terminal الآمن.", terminalWaiting:"بانتظار ربط الطرفية", terminalConnected:"جسر الطرفية المحلي متصل", terminalCommandLabel:"أمر Ubuntu", terminalCommandPlaceholder:"اكتب أمر Ubuntu ثم اضغط Enter للتنفيذ...", terminalPropose:"تنفيذ الأمر", terminalApprove:"موافقة وتنفيذ", terminalReject:"رفض", terminalPending:"بانتظار موافقتك", terminalRunning:"قيد التنفيذ", terminalCompleted:"اكتمل التنفيذ", terminalFailed:"فشل التنفيذ", terminalRejected:"تم رفض الأمر", terminalTimedOut:"انتهت مهلة التنفيذ", terminalStop:"إيقاف", terminalOutput:"المخرجات الفعلية", terminalPlannerNote:"محرك اللغة غير مهيأ بعد؛ أدخل أمر Ubuntu مباشراً. اضغط Enter للتنفيذ أو Shift + Enter لسطر جديد.", terminalNoOutput:"لا توجد مخرجات بعد", terminalError:"تعذر الاتصال بجسر الطرفية المحلي.", terminalScreenReady:"الجلسة المحلية جاهزة", terminalScreenOffline:"جسر الطرفية غير متصل", terminalNoCommands:"لا توجد أوامر بعد.", terminalEnterHint:"اكتب أمراً في الأسفل وستظهر النتيجة هنا.", terminalRunningLine:"قيد التنفيذ · الأمر يعمل الآن", terminalCompletedLine:"اكتمل التنفيذ", terminalTimedOutLine:"انتهت مهلة التنفيذ", terminalFailedLine:"فشل التنفيذ", terminalWaitingOutput:"بانتظار مخرجات العملية...", terminalEmptyOutput:"انتهت العملية دون مخرجات.", terminalBridgeHelp:"الطرفية غير متصلة. حدّث المشروع وأعد تشغيل الخادم ثم حدّث الصفحة.",
     title:"مرحباً بك في Delta AI", subtitle:"مساحة عملك المحلية للمعرفة والتحليل الأمني.",
     ask:"ما الذي تريد استكشافه اليوم؟", placeholder:"اكتب سؤالك عن الأمن السيبراني...", send:"إرسال",
     suggestions:["ما هو حقن SQL وكيف أحمي تطبيقي؟","اشرح مثلث أمن المعلومات CIA","كيف أستخدم Nmap ضمن نطاق مصرح؟","ما أفضل طريقة لتخزين كلمات المرور؟"],
@@ -27,7 +27,7 @@ const TEXT = {
     docs:"مادة", empty:"لا توجد نتائج لعرضها", 
   },
   en: {
-    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection", terminalConnected:"Local terminal bridge connected", terminalCommandLabel:"Ubuntu command", terminalCommandPlaceholder:"Enter a Ubuntu command and press Enter to run...", terminalPropose:"Run command", terminalApprove:"Run", terminalReject:"Reject", terminalPending:"Queued to run", terminalRunning:"Running", terminalCompleted:"Execution completed", terminalFailed:"Execution failed", terminalRejected:"Command rejected", terminalTimedOut:"Execution timed out", terminalStop:"Stop", terminalOutput:"Real command output", terminalPlannerNote:"The language engine is not configured yet; enter a Ubuntu shell command. Press Enter to run or Shift + Enter for a new line.", terminalNoOutput:"No output yet", terminalError:"Could not connect to the local terminal bridge.",
+    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection", terminalConnected:"Local terminal bridge connected", terminalCommandLabel:"Ubuntu command", terminalCommandPlaceholder:"Enter a Ubuntu command and press Enter to run...", terminalPropose:"Run command", terminalApprove:"Run", terminalReject:"Reject", terminalPending:"Queued to run", terminalRunning:"Running", terminalCompleted:"Execution completed", terminalFailed:"Execution failed", terminalRejected:"Command rejected", terminalTimedOut:"Execution timed out", terminalStop:"Stop", terminalOutput:"Real command output", terminalPlannerNote:"The language engine is not configured yet; enter a Ubuntu shell command. Press Enter to run or Shift + Enter for a new line.", terminalNoOutput:"No output yet", terminalError:"Could not connect to the local terminal bridge.", terminalScreenReady:"Local session ready", terminalScreenOffline:"Terminal bridge disconnected", terminalNoCommands:"No commands yet.", terminalEnterHint:"Enter a command below and its output will appear here.", terminalRunningLine:"RUNNING · command in progress", terminalCompletedLine:"COMPLETED", terminalTimedOutLine:"TIMED OUT", terminalFailedLine:"FAILED", terminalWaitingOutput:"Waiting for process output...", terminalEmptyOutput:"Process returned no output.", terminalBridgeHelp:"Terminal bridge is offline. Update the project, restart the backend, then reload this page.",
     title:"Welcome to Delta AI", subtitle:"Your local workspace for cybersecurity knowledge and analysis.",
     ask:"What would you like to explore today?", placeholder:"Ask a cybersecurity question...", send:"Send",
     suggestions:["What is SQL injection and how do I prevent it?","Explain the CIA triad","How do I use Nmap within an authorized scope?","What is the safest way to store passwords?"],
@@ -67,7 +67,9 @@ function TerminalPanel({ t }) {
   const [command, setCommand] = useState("");
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [connectionError, setConnectionError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const screenRef = useRef(null);
 
   async function api(path, options = {}) {
     const response = await fetch("/api/v1/terminal" + path, {
@@ -90,10 +92,10 @@ function TerminalPanel({ t }) {
       const data = await api("/state", {method: "POST"});
       setItems(data.items || []);
       setConnected(data.connected === true);
-      setError("");
+      setConnectionError("");
     } catch (err) {
       setConnected(false);
-      setError(err.message || t.terminalError);
+      setConnectionError(err.message || t.terminalError);
     }
   }
 
@@ -105,9 +107,9 @@ function TerminalPanel({ t }) {
     }).then(async (response) => {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || t.terminalError);
-      if (active) setToken(data.token);
+      if (active) { setToken(data.token); setConnectionError(""); }
     }).catch((err) => {
-      if (active) setError(err.message || t.terminalError);
+      if (active) setConnectionError(err.message || t.terminalError);
     });
     return () => { active = false; };
   }, []);
@@ -122,21 +124,21 @@ function TerminalPanel({ t }) {
   async function propose(event) {
     event.preventDefault();
     if (!command.trim() || busy || !connected) return;
-    setBusy(true); setError("");
+    setBusy(true); setActionError("");
     try {
       const started = await api("/execute", {method: "POST", body: JSON.stringify({command})});
       setCommand("");
       setItems((current) => [...current.filter((item) => item.id !== started.id), started].slice(-20));
       await refresh();
     } catch (err) {
-      setError("Execution request failed: " + (err.message || t.terminalError));
+      setActionError("Execution request failed: " + (err.message || t.terminalError));
     } finally { setBusy(false); }
   }
 
   async function stop() {
-    setBusy(true); setError("");
+    setBusy(true); setActionError("");
     try { await api("/stop", {method: "POST"}); await refresh(); }
-    catch (err) { setError(err.message || t.terminalError); }
+    catch (err) { setActionError(err.message || t.terminalError); }
     finally { setBusy(false); }
   }
 
@@ -145,34 +147,39 @@ function TerminalPanel({ t }) {
   const statusText = !connected ? t.terminalWaiting : active ? t.terminalRunning : t.terminalConnected;
   const statusClass = !connected ? "offline" : active ? "running" : "online";
 
+  useEffect(() => {
+    const screen = screenRef.current;
+    if (screen) screen.scrollTop = screen.scrollHeight;
+  }, [items, connectionError, actionError]);
+
   return <section className="terminal-panel" aria-label={t.terminal}>
     <div className="terminal-panel-header">
       <div className="terminal-heading"><Terminal size={16}/><strong>{t.terminal}</strong></div>
       <span className={"terminal-connection " + statusClass}><i/>{statusText}</span>
     </div>
-    <div className="terminal-screen" role="log" aria-live="polite" aria-relevant="additions text">
+    <div ref={screenRef} className="terminal-screen" role="log" aria-live="polite" aria-relevant="additions text">
       <div className="terminal-line terminal-muted">DELTA TERMINAL · UBUNTU LOCAL SHELL</div>
-      <div className={"terminal-line " + (connected ? "terminal-success" : "terminal-warning")}>{connected ? "Connected · local PTY ready" : "Disconnected · terminal bridge unavailable"}</div>
+      <div className={"terminal-line " + (connected ? "terminal-success" : "terminal-warning")}>{connected ? t.terminalScreenReady : t.terminalScreenOffline}</div>
       {recent.length === 0 && <div className="terminal-empty">
-        <div className="terminal-line terminal-muted">No commands yet.</div>
-        <div className="terminal-line terminal-muted">Enter a shell command below. Output will appear here.</div>
+        <div className="terminal-line terminal-muted">{t.terminalNoCommands}</div>
+        <div className="terminal-line terminal-muted">{t.terminalEnterHint}</div>
       </div>}
       {recent.map((item) => <div className="terminal-record" key={item.id}>
         <div className="terminal-record-command"><span className="terminal-dollar">$</span> {item.command}</div>
         <div className="terminal-record-status">{["running", "starting", "stopping"].includes(item.status) ? "RUNNING · command in progress" : item.status === "completed" ? "COMPLETED · exit " + item.exit_code : item.status === "timed_out" ? "TIMED OUT" : "FAILED · exit " + item.exit_code}</div>
         {["running", "starting"].includes(item.status) && <button type="button" className="terminal-stop" disabled={busy} onClick={stop}>{t.terminalStop}</button>}
-        <pre className="terminal-output">{item.output || (["running", "starting"].includes(item.status) ? "Waiting for process output…" : "Process returned no output.")}</pre>
+        <pre className="terminal-output">{item.output || (["running", "starting"].includes(item.status) ? t.terminalWaitingOutput : t.terminalEmptyOutput)}</pre>
       </div>)}
-      {error && <div className="terminal-error-line"><span>!</span> {error}</div>}
+      {connectionError && <div className="terminal-error-line"><span>!</span> {connectionError}</div>}{actionError && <div className="terminal-error-line"><span>!</span> {actionError}</div>}
       <div className="terminal-ready-prompt"><span>$</span><b aria-hidden="true">_</b></div>
     </div>
     <form className="terminal-command-form" onSubmit={propose}>
       <label htmlFor="delta-terminal-command">{t.terminalCommandLabel}</label>
       <div className="terminal-input-row">
         <span className="terminal-input-dollar" aria-hidden="true">$</span>
-        <textarea id="delta-terminal-command" rows={2} value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={(event) => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault();event.currentTarget.form?.requestSubmit();}}} placeholder={t.terminalCommandPlaceholder} disabled={busy || !connected} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" aria-describedby="delta-terminal-input-help"/>
+        <textarea id="delta-terminal-command" rows={2} value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={(event) => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault();event.currentTarget.form?.requestSubmit();}}} placeholder={t.terminalCommandPlaceholder} disabled={busy} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" aria-describedby="delta-terminal-input-help"/>
       </div>
-      <p id="delta-terminal-input-help" className="terminal-input-help">{connected ? t.terminalPlannerNote : (error || "Terminal bridge is offline. Update and restart the backend, then reload this page.")}</p>
+      <p id="delta-terminal-input-help" className="terminal-input-help">{connected ? t.terminalPlannerNote : (connectionError || t.terminalBridgeHelp)}</p>
       <button type="submit" disabled={!connected || busy || !command.trim()}>{t.terminalPropose}</button>
     </form>
   </section>;
