@@ -189,3 +189,18 @@ body,.app-shell{background:#fff;color:#202123}
   .delta-xterm-toolbar { align-items: flex-start; flex-direction: column; }
   .delta-xterm-actions { width: 100%; }
 }
+
+.terminal-heading { color: #202123; font-size: 13px; letter-spacing: 0; }
+.terminal-connection { color: #777b82; font-size: 11px; }
+.terminal-connection.online { color: #138a65; }
+.terminal-connection.online i { background: #10a37f; }
+.terminal-connection.offline i { background: #9ca3af; }
+.delta-xterm-toolbar .terminal-stop {
+  min-height: 32px;
+  margin: 0;
+  border: 1px solid #dedede;
+  color: #30343a;
+  background: #fff;
+  font-size: 11px;
+}
+.delta-xterm-toolbar .terminal-stop:disabled { opacity: .45; cursor: not-allowed; }
