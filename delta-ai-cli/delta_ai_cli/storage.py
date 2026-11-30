@@ -77,8 +77,10 @@ def _migrate(connection: sqlite3.Connection) -> None:
 
 def connect() -> sqlite3.Connection:
     directory = data_dir()
-    directory.mkdir(parents=True, exist_ok=True)
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(directory, 0o700)
     connection = sqlite3.connect(str(database_path()))
+    os.chmod(database_path(), 0o600)
     connection.execute("PRAGMA foreign_keys = ON")
     try:
         _migrate(connection)
@@ -103,6 +105,11 @@ def event_count() -> int:
         return int(row[0]) if row else 0
 
 
+def _reserve_private_file(path: Path) -> None:
+    descriptor = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    os.close(descriptor)
+
+
 def _integrity_check(connection: sqlite3.Connection) -> None:
     result = connection.execute("PRAGMA integrity_check").fetchone()
     if not result or result[0] != "ok":
@@ -114,8 +121,7 @@ def backup_database(destination: str | Path) -> Path:
     target = Path(destination).expanduser()
     if not target.parent.is_dir():
         raise FileNotFoundError("Backup directory does not exist: {0}".format(target.parent))
-    with target.open("xb"):
-        pass
+    _reserve_private_file(target)
     try:
         with closing(connect()) as source:
             with closing(sqlite3.connect(str(target))) as backup:
