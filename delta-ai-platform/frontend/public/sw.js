@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "delta-ai-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const APP_SHELL = ["/", "/manifest.webmanifest", "/delta-icon.svg"];
 
 self.addEventListener("install", (event) => {

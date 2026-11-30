@@ -31,7 +31,7 @@
 .terminal-heading svg{color:var(--mint)}
 .terminal-connection{display:flex;align-items:center;gap:7px;color:#d8ad78;font-size:9px}
 .terminal-connection i{width:7px;height:7px;border-radius:50%;background:#c18b58}
-.terminal-screen{min-height:clamp(360px,54vh,680px);max-height:64vh;overflow:auto;padding:16px 18px;border:1px solid #243a32;border-radius:12px;background:#050908;color:#d7e5dd;box-shadow:inset 0 1px 12px rgba(0,0,0,.28);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;line-height:1.75;direction:ltr;text-align:left}
+.terminal-screen{height:clamp(320px,48vh,620px);min-height:320px;max-height:58vh;overflow:auto;padding:16px 18px;border:1px solid #243a32;border-radius:12px;background:#020504;color:#d7e5dd;box-shadow:inset 0 1px 12px rgba(0,0,0,.32);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.75;direction:ltr;text-align:left}
 .terminal-line{white-space:pre-wrap;overflow-wrap:anywhere}
 .terminal-muted{color:#8da69a}
 .terminal-warning{color:#e6b878}
@@ -39,7 +39,7 @@
 .terminal-prompt span{color:#54d9a2}
 .terminal-prompt b{color:#54d9a2;animation:terminal-caret 1s steps(2,end) infinite}
 @keyframes terminal-caret{50%{opacity:0}}
-@media(max-width:760px){.terminal-panel{padding:10px 12px 0}.terminal-screen{min-height:48vh;max-height:58vh;padding:12px;font-size:10px}}
+@media(max-width:760px){.terminal-panel{padding:10px 12px 0}.terminal-screen{height:46vh;min-height:280px;max-height:54vh;padding:12px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.terminal-prompt b{animation:none}}
 
 
@@ -48,15 +48,19 @@
 .terminal-success{color:#75dfad}
 .terminal-record{margin-top:12px;padding:10px;border:1px solid #263d34;border-radius:8px;background:#0b1210}
 .terminal-record-command{white-space:pre-wrap;overflow-wrap:anywhere;color:#e1eee7}
-.terminal-record-command span{color:#53d6a2}
+.terminal-record-command span{color:#53d6a2}.terminal-dollar,.terminal-ready-prompt span,.terminal-input-dollar{color:#53d6a2;font-weight:800}.terminal-ready-prompt{display:flex;align-items:center;gap:9px;margin-top:14px;color:#53d6a2}.terminal-ready-prompt b{font-weight:500;animation:terminal-caret 1s steps(2,end) infinite}.terminal-empty{margin-top:18px;color:#91a79b}.terminal-error-line{margin-top:12px;color:#ffaaa0;white-space:pre-wrap;overflow-wrap:anywhere}.terminal-error-line span{font-weight:900}
 .terminal-record-status,.terminal-output-label{margin-top:7px;color:#d9b77e;font-size:10px}
 .terminal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .terminal-actions button,.terminal-stop,.terminal-command-form button{min-height:32px;padding:6px 11px;border:1px solid rgba(83,214,162,.35);border-radius:7px;color:#092018;background:#53d6a2;cursor:pointer;font-size:10px;font-weight:700}
 .terminal-actions .terminal-reject{border-color:#68413d;color:#f1c0b9;background:#3a201e}
 .terminal-stop{margin-top:8px;border-color:#80533c;color:#f4d4ad;background:#38271c}
 .terminal-output{max-height:none;overflow:visible;margin:5px 0 0;padding:8px;border-radius:6px;background:#020504;color:#b9d7c7;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
-.terminal-command-form{display:grid;gap:7px;margin-top:13px;padding-top:11px;border-top:1px solid #263d34}
-.terminal-command-form label{color:#a8c2b4;font-size:10px}
-.terminal-command-form textarea{width:100%;min-height:76px;resize:vertical;padding:8px;border:1px solid #294338;border-radius:7px;color:#e2eee7;background:#08100d;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left}
+.terminal-command-form{display:grid;gap:8px;margin-top:10px;padding:12px 14px;border:1px solid #263d34;border-radius:10px;background:#080e0b}
+.terminal-command-form label{color:#a8c2b4;font-size:11px}
+.terminal-input-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid #294338;border-radius:8px;background:#020604}
+.terminal-input-dollar{padding-top:4px;font:700 15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.terminal-command-form textarea{flex:1;width:100%;min-height:56px;resize:vertical;padding:4px 0;border:0;outline:0;color:#e2eee7;background:transparent;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left}
+.terminal-command-form textarea:disabled{opacity:.55}
+.terminal-input-help{margin:0;color:#91a79b;font-size:10px;line-height:1.5}
 .terminal-command-form button{justify-self:start}
 .terminal-error{margin-top:8px;color:#ffaaa0;font-size:10px}
