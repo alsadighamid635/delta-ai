@@ -166,7 +166,7 @@ function TerminalPanel({ t }) {
       </div>}
       {recent.map((item) => <div className="terminal-record" key={item.id}>
         <div className="terminal-record-command"><span className="terminal-dollar">$</span> {item.command}</div>
-        <div className="terminal-record-status">{["running", "starting", "stopping"].includes(item.status) ? "RUNNING · command in progress" : item.status === "completed" ? "COMPLETED · exit " + item.exit_code : item.status === "timed_out" ? "TIMED OUT" : "FAILED · exit " + item.exit_code}</div>
+        <div className="terminal-record-status">{["running", "starting", "stopping"].includes(item.status) ? t.terminalRunningLine : item.status === "completed" ? t.terminalCompletedLine + " · exit " + item.exit_code : item.status === "timed_out" ? t.terminalTimedOutLine : t.terminalFailedLine + " · exit " + item.exit_code}</div>
         {["running", "starting"].includes(item.status) && <button type="button" className="terminal-stop" disabled={busy} onClick={stop}>{t.terminalStop}</button>}
         <pre className="terminal-output">{item.output || (["running", "starting"].includes(item.status) ? t.terminalWaitingOutput : t.terminalEmptyOutput)}</pre>
       </div>)}
