@@ -33,11 +33,11 @@ function createWorker(cacheNames = []) {
 }
 
 test("activation removes only obsolete Delta AI caches", async () => {
-  const worker = createWorker(["another-app-cache", "delta-ai-shell-v0", "delta-ai-shell-v1", "delta-ai-shell-v3"]);
+  const worker = createWorker(["another-app-cache", "delta-ai-shell-v0", "delta-ai-shell-v1", "delta-ai-shell-v3", "delta-ai-shell-v4"]);
   let activation;
   worker.listeners.get("activate")({ waitUntil(promise) { activation = promise; } });
   await activation;
-  assert.deepEqual(worker.deleted, ["delta-ai-shell-v0", "delta-ai-shell-v1", "delta-ai-shell-v3"]);
+  assert.deepEqual(worker.deleted, ["delta-ai-shell-v0", "delta-ai-shell-v1", "delta-ai-shell-v3", "delta-ai-shell-v4"]);
 });
 
 test("API, cross-origin, and non-GET requests are never intercepted", () => {
@@ -45,6 +45,7 @@ test("API, cross-origin, and non-GET requests are never intercepted", () => {
   const handler = worker.listeners.get("fetch");
   for (const request of [
     { method: "GET", url: "https://delta.test/api/v1/health", mode: "cors" },
+    { method: "GET", url: "https://delta.test/api/v1/terminal/bootstrap?fresh=1", mode: "cors" },
     { method: "GET", url: "https://other.test/assets/app.js", mode: "cors" },
     { method: "POST", url: "https://delta.test/api/v1/chat", mode: "cors" }
   ]) {
@@ -52,6 +53,27 @@ test("API, cross-origin, and non-GET requests are never intercepted", () => {
     handler({ request, respondWith() { intercepted = true; } });
     assert.equal(intercepted, false);
   }
+});
+
+test("only the public app-root navigation is eligible for offline fallback", () => {
+  const worker = createWorker();
+  const handler = worker.listeners.get("fetch");
+
+  for (const path of ["/settings", "/account", "/private/report"]) {
+    let intercepted = false;
+    handler({
+      request: { method: "GET", url: `https://delta.test${path}`, mode: "navigate" },
+      respondWith() { intercepted = true; }
+    });
+    assert.equal(intercepted, false, `${path} must remain network-only`);
+  }
+
+  let rootIntercepted = false;
+  handler({
+    request: { method: "GET", url: "https://delta.test/", mode: "navigate" },
+    respondWith() { rootIntercepted = true; }
+  });
+  assert.equal(rootIntercepted, true);
 });
 
 test("same-origin static assets use the app cache", () => {
