@@ -1,7 +1,7 @@
-"""Local, policy-checked PTY execution bridge.
+"""Legacy local command bridge.
 
-The bridge is intentionally available only to a loopback-hosted UI. Ordinary
-commands start immediately after local authentication and safety validation.
+The direct command endpoint is disabled. Agent-proposed commands are sent to
+the persistent PTY only through the one-time, explicit chat approval flow.
 """
 from __future__ import annotations
 
