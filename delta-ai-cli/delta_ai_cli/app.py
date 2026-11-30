@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
+import sqlite3
 import sys
 
 from . import __version__
 from .diagnostics import collect, export_report
-from .storage import data_dir, event_count, record_event
+from .storage import backup_database, data_dir, event_count, record_event, restore_database
 
 BANNER = r"""
  ____       _ _          _    ___
@@ -22,7 +24,7 @@ HELP = """Available commands:
   help       Show this help
   status     Show version, platform and local data location
   doctor     Run read-only environment diagnostics
-  db         Show local database status
+  db         Show database status; use 'db backup PATH' or 'db restore BACKUP PATH'
   exit       Exit Delta AI
 
 Safety: diagnostics are read-only. External commands and device operations
@@ -67,6 +69,11 @@ def dispatch(command: str) -> bool:
     normalized = command.strip().lower()
     if not normalized:
         return True
+    try:
+        parts = shlex.split(command)
+    except ValueError as error:
+        print("Invalid command syntax:", error)
+        return True
     if normalized in ("exit", "quit", "q", "خروج"):
         print("Delta AI: session ended.")
         return False
@@ -78,9 +85,29 @@ def dispatch(command: str) -> bool:
     elif normalized in ("doctor", "تشخيص"):
         print_doctor()
         record_event("doctor", "read-only host diagnostics")
-    elif normalized in ("db", "database"):
-        print("Database:", data_dir() / "delta-ai-cli.sqlite3")
-        print("Audit events:", event_count())
+    elif parts and parts[0].lower() in ("db", "database"):
+        action = parts[1].lower() if len(parts) > 1 else "status"
+        if action == "status" and len(parts) <= 2:
+            print("Database:", data_dir() / "delta-ai-cli.sqlite3")
+            print("Audit events:", event_count())
+        elif action == "backup" and len(parts) == 3:
+            try:
+                destination = backup_database(parts[2])
+                print("Database backup created:", destination)
+            except (OSError, sqlite3.Error, RuntimeError) as error:
+                print("Database backup failed:", error)
+        elif action == "restore" and len(parts) == 4:
+            try:
+                destination = restore_database(parts[2], parts[3])
+                print("Backup restored to a separate database file:", destination)
+                print("The active database was not replaced.")
+            except (OSError, sqlite3.Error, RuntimeError) as error:
+                print("Database restore failed:", error)
+        else:
+            print("Usage:")
+            print("  db status")
+            print('  db backup "PATH"')
+            print('  db restore "BACKUP_PATH" "NEW_DATABASE_PATH"')
     else:
         print("Unknown command. Type 'help'.")
     return True
