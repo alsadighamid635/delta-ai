@@ -92,6 +92,10 @@ class TerminalManager:
             "exit_code": item.get("exit_code"),
         }
         descriptor = os.open(self.audit_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+        try:
+            os.chmod(self.audit_path, 0o600)
+        except OSError:
+            pass
         with os.fdopen(descriptor, "a", encoding="utf-8") as stream:
             stream.write(json.dumps(record, ensure_ascii=False) + "\n")
 
