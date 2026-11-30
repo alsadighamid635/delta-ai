@@ -1,0 +1,105 @@
+"""Interactive local-first CLI. No arbitrary shell execution in v0.1."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from . import __version__
+from .diagnostics import collect
+from .storage import data_dir, event_count, record_event
+
+BANNER = r"""
+ ____       _ _          _    ___
+|  _ \  ___| | |_ __ _  / \  |_ _|
+| | | |/ _ \ | __/ _` |/ _ \  | |
+| |_| |  __/ | || (_| / ___ \ | |
+|____/ \___|_|\__\__,_/_/   \_\___|
+       LOCAL MOBILE & CYBERSECURITY ASSISTANT
+"""
+
+HELP = """Available commands:
+  help       Show this help
+  status     Show version, platform and local data location
+  doctor     Run read-only environment diagnostics
+  db         Show local database status
+  exit       Exit Delta AI
+
+Safety: v0.1 does not execute operating-system commands. Device operations
+will be added behind explicit command review and user approval.
+"""
+
+
+def print_status() -> None:
+    info = collect()
+    print("Delta AI", __version__)
+    print("Platform : {0} {1}".format(info["os"], info["release"]))
+    print("Machine  : {0} ({1})".format(info["machine"], info["python_bits"]))
+    print("Python   :", info["python"])
+    print("Data     :", data_dir())
+
+
+def print_doctor() -> None:
+    info = collect()
+    print("Read-only environment report")
+    for key in ("os", "release", "machine", "python", "python_bits"):
+        print("{0:12}: {1}".format(key, info[key]))
+    print("\nOptional tools (presence only; none are executed):")
+    for name, path in info["available_tools"].items():
+        print("  {0:10} {1}".format(name, path or "not installed"))
+    print("\nUSB: ", info["usb_note"])
+
+
+def dispatch(command: str) -> bool:
+    normalized = command.strip().lower()
+    if not normalized:
+        return True
+    if normalized in ("exit", "quit", "q", "خروج"):
+        print("Delta AI: session ended.")
+        return False
+    if normalized in ("help", "مساعدة", "?"):
+        print(HELP)
+    elif normalized in ("status", "حالة"):
+        print_status()
+        record_event("status")
+    elif normalized in ("doctor", "تشخيص"):
+        print_doctor()
+        record_event("doctor", "read-only host diagnostics")
+    elif normalized in ("db", "database"):
+        print("Database:", data_dir() / "delta-ai-cli.sqlite3")
+        print("Audit events:", event_count())
+    else:
+        print("Unknown command. Type 'help'.")
+    return True
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="delta-ai", description="Delta AI local CLI")
+    parser.add_argument("--version", action="version", version="Delta AI {0}".format(__version__))
+    parser.add_argument("--doctor", action="store_true", help="run read-only diagnostics and exit")
+    parser.add_argument("--json", action="store_true", help="with --doctor, emit JSON")
+    args = parser.parse_args(argv)
+    if args.doctor:
+        result = collect()
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print_doctor()
+        record_event("doctor", "one-shot")
+        return 0
+
+    print(BANNER)
+    print("Version:", __version__, "| Data:", data_dir())
+    print("Type 'help' for commands. This release performs read-only diagnostics only.\n")
+    while True:
+        try:
+            command = input("DELTA > ")
+        except (EOFError, KeyboardInterrupt):
+            print("\nDelta AI: session ended.")
+            return 0
+        if not dispatch(command):
+            return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
