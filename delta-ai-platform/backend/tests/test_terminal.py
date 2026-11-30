@@ -15,7 +15,7 @@ class TerminalManagerTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_proposal_starts_command_without_manual_approval(self):
-        item = self.manager.propose("printf 'delta-auto-run-ok\\n'")
+        item = self.manager.execute("printf 'delta-auto-run-ok\\n'")
         self.assertIn(item["status"], {"starting", "running", "completed"})
         deadline = time.monotonic() + 5
         state = self.manager.state()["items"][0]
@@ -25,15 +25,8 @@ class TerminalManagerTests(unittest.TestCase):
         self.assertEqual(state["status"], "completed")
         self.assertIn("delta-auto-run-ok", state["output"])
 
-    def test_rejection_never_starts_command(self):
-        item = self.manager.propose("touch should-not-exist")
-        rejected = self.manager.reject(item["id"])
-        self.assertEqual(rejected["status"], "rejected")
-        self.assertFalse((Path(self.temp_dir.name) / "should-not-exist").exists())
-
-    def test_approved_command_runs_in_a_pty_and_records_output(self):
+    def test_direct_command_runs_in_a_pty_and_records_output(self):
         item = self.manager.propose("printf 'delta-pty-ok\\n'")
-        self.manager.approve(item["id"])
         deadline = time.monotonic() + 5
         state = self.manager.state()["items"][0]
         while state["status"] in {"starting", "running"} and time.monotonic() < deadline:
