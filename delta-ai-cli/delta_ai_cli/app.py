@@ -9,7 +9,7 @@ import sys
 
 from . import __version__
 from .diagnostics import collect, export_report
-from .storage import backup_database, data_dir, event_count, record_event, restore_database
+from .storage import (\n    add_knowledge_item, backup_database, data_dir, delete_knowledge_item,\n    event_count, get_knowledge_item, list_knowledge_items, record_event,\n    restore_database, search_knowledge_items,\n)
 
 BANNER = r"""
  ____       _ _          _    ___
@@ -85,6 +85,59 @@ def dispatch(command: str) -> bool:
     elif normalized in ("doctor", "تشخيص"):
         print_doctor()
         record_event("doctor", "read-only host diagnostics")
+    elif parts and parts[0].lower() in ("knowledge", "k"):
+        action = parts[1].lower() if len(parts) > 1 else "help"
+        try:
+            if action == "add" and len(parts) in (4, 5):
+                item_type = parts[4] if len(parts) == 5 else "note"
+                item_id = add_knowledge_item(parts[2], parts[3], item_type)
+                print("Knowledge item added. ID:", item_id)
+            elif action == "list" and len(parts) in (2, 3):
+                limit = int(parts[2]) if len(parts) == 3 else 20
+                items = list_knowledge_items(limit)
+                if not items:
+                    print("Knowledge base is empty.")
+                for item in items:
+                    print("#{id} [{item_type}] {title}".format(**item))
+            elif action == "search" and len(parts) == 3:
+                items = search_knowledge_items(parts[2])
+                if not items:
+                    print("No matching knowledge items.")
+                for item in items:
+                    print("#{id} [{item_type}] {title}".format(**item))
+            elif action == "show" and len(parts) == 3:
+                item = get_knowledge_item(int(parts[2]))
+                if item is None:
+                    print("Knowledge item not found.")
+                else:
+                    print("#{id} [{item_type}] {title}".format(**item))
+                    print("Created:", item["created_at"])
+                    print("\\n" + item["content"])
+            elif action == "delete" and len(parts) == 3:
+                item_id = int(parts[2])
+                item = get_knowledge_item(item_id)
+                if item is None:
+                    print("Knowledge item not found.")
+                else:
+                    answer = input("Delete knowledge item #{0} ({1})? [y/N] ".format(
+                        item_id, item["title"]
+                    )).strip().lower()
+                    if answer in ("y", "yes"):
+                        if delete_knowledge_item(item_id):
+                            print("Knowledge item deleted.")
+                        else:
+                            print("Knowledge item no longer exists.")
+                    else:
+                        print("Deletion cancelled.")
+            else:
+                print("Knowledge commands:")
+                print('  knowledge add "TITLE" "CONTENT" [TYPE]')
+                print("  knowledge list [LIMIT]")
+                print('  knowledge search "QUERY"')
+                print("  knowledge show ID")
+                print("  knowledge delete ID")
+        except (ValueError, sqlite3.Error) as error:
+            print("Knowledge command failed:", error)
     elif parts and parts[0].lower() in ("db", "database"):
         action = parts[1].lower() if len(parts) > 1 else "status"
         if action == "status" and len(parts) <= 2:
