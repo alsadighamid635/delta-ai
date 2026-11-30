@@ -25,7 +25,6 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from .settings import settings
 from .terminal import manager, _loopback_host
 
 router = APIRouter(prefix="/api/v1/terminal", tags=["persistent terminal"])
