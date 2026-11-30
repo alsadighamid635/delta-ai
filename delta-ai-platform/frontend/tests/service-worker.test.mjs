@@ -33,11 +33,11 @@ function createWorker(cacheNames = []) {
 }
 
 test("activation removes only obsolete Delta AI caches", async () => {
-  const worker = createWorker(["another-app-cache", "delta-ai-shell-v0", "delta-ai-shell-v1"]);
+  const worker = createWorker(["another-app-cache", "delta-ai-shell-v0", "delta-ai-shell-v1", "delta-ai-shell-v3"]);
   let activation;
   worker.listeners.get("activate")({ waitUntil(promise) { activation = promise; } });
   await activation;
-  assert.deepEqual(worker.deleted, ["delta-ai-shell-v0"]);
+  assert.deepEqual(worker.deleted, ["delta-ai-shell-v0", "delta-ai-shell-v1", "delta-ai-shell-v3"]);
 });
 
 test("API, cross-origin, and non-GET requests are never intercepted", () => {
