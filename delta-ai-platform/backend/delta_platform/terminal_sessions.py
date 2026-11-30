@@ -365,5 +365,7 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
             await asyncio.gather(output_task, return_exceptions=True)
             with session.lock:
                 session.attached = False
+                # Start the reconnect grace period when the socket detaches.
+                session.last_activity = time.time()
     except (asyncio.TimeoutError, json.JSONDecodeError, RuntimeError):
         await websocket.close(code=1008, reason="Invalid terminal handshake or message.")
