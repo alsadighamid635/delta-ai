@@ -60,10 +60,10 @@ Knowledge records are stored only in the local SQLite database. No cloud service
 
 Interactive commands:
 
-- \`knowledge add "TITLE" "CONTENT" [TYPE]\` — add a note (type defaults to \`note\`).
-- \`knowledge list [LIMIT]\` — list newest records (default 20; maximum 100).
-- \`knowledge search "QUERY"\` — literal substring search in titles and content.
-- \`knowledge show ID\` — display one complete record.
-- \`knowledge delete ID\` — request an explicit yes/no confirmation before deletion.
+- `knowledge add "TITLE" "CONTENT" [TYPE]` — add a note (type defaults to `note`).
+- `knowledge list [LIMIT]` — list newest records (default 20; maximum 100).
+- `knowledge search "QUERY"` — literal substring search in titles and content.
+- `knowledge show ID` — display one complete record.
+- `knowledge delete ID` — request an explicit yes/no confirmation before deletion.
 
 Titles and content must not be empty. Titles are limited to 200 characters and content to 100,000 characters. SQL values are parameterized, search wildcard characters are treated literally, and add/delete operations are recorded in the local audit log. The initial interface does not yet edit records or attach source metadata and tags.
