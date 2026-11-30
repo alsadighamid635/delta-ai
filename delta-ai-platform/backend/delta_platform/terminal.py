@@ -1,8 +1,7 @@
-"""Local, approval-gated PTY execution bridge.
+"""Local, policy-checked PTY execution bridge.
 
-The bridge is intentionally available only to a loopback-hosted UI. Every
-command is immutable after proposal and starts only after an authenticated,
-same-origin approval request.
+The bridge is intentionally available only to a loopback-hosted UI. Ordinary
+commands start immediately after local authentication and safety validation.
 """
 from __future__ import annotations
 
@@ -107,20 +106,23 @@ class TerminalManager:
             raise ValueError("This system-level destructive command is blocked by the local safety policy.")
 
     def propose(self, command: str) -> dict[str, Any]:
+        """Start an ordinary, policy-checked command immediately."""
         self.validate_command(command)
         with self._lock:
-            if any(item["status"] in {"starting", "running"} for item in self._items.values()):
+            if any(item["status"] in {"starting", "running", "stopping"} for item in self._items.values()):
                 raise RuntimeError("A terminal command is already running.")
             item = {
                 "id": uuid.uuid4().hex,
                 "command": command,
-                "status": "pending_approval",
+                "status": "starting",
                 "output": "",
                 "exit_code": None,
                 "created_at": time.time(),
             }
             self._items[item["id"]] = item
-            self._audit("proposed", item)
+            self._audit("execution_requested", item)
+            thread = threading.Thread(target=self._run, args=(item["id"],), daemon=True)
+            thread.start()
             return self.public_item(item)
 
     def reject(self, proposal_id: str) -> dict[str, Any]:
