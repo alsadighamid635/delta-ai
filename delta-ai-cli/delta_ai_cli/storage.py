@@ -146,8 +146,7 @@ def restore_database(source_path: str | Path, destination: str | Path) -> Path:
         source_version = int(source.execute("PRAGMA user_version").fetchone()[0])
         if source_version > SCHEMA_VERSION:
             raise RuntimeError("Backup schema is newer than this Delta AI version")
-        with target.open("xb"):
-            pass
+        _reserve_private_file(target)
         try:
             with closing(sqlite3.connect(str(target))) as restored:
                 source.backup(restored)
