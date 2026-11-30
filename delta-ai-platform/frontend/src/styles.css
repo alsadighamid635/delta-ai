@@ -147,3 +147,45 @@ body,.app-shell{background:#fff;color:#202123}
 @media(max-width:520px){.chat-page{min-height:calc(100dvh - 56px);padding:15px 12px 12px}.welcome-panel{min-height:0;padding-bottom:16px}.welcome-panel h1{font-size:23px}.suggestion-card{min-height:52px}.composer{border-radius:22px}.composer textarea{font-size:13px}.conversation-view{padding-top:12px}.message-text{font-size:13px}}
 
 .topbar-brand strong{color:#202123;font-size:16px;font-weight:700;letter-spacing:-.02em}
+
+
+/* Interactive xterm.js terminal */
+.delta-xterm-host {
+  width: 100%;
+  height: min(58vh, 560px);
+  min-height: 280px;
+  padding: 14px 12px;
+  overflow: hidden;
+  background: #111827;
+  border-radius: 0 0 10px 10px;
+  direction: ltr;
+  text-align: left;
+  touch-action: pan-y;
+}
+.delta-xterm-host .xterm {
+  height: 100%;
+  padding: 2px;
+}
+.delta-xterm-host .xterm-viewport {
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+.delta-xterm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px 0;
+  direction: ltr;
+}
+.delta-xterm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .delta-xterm-host { height: 52vh; min-height: 240px; padding: 10px 6px; }
+  .delta-xterm-toolbar { align-items: flex-start; flex-direction: column; }
+  .delta-xterm-actions { width: 100%; }
+}
