@@ -50,7 +50,6 @@ export default function TerminalPanel({ t }) {
       socketRef.current = socket;
 
       socket.onopen = () => {
-        reconnectCount = 0;
         socket.send(JSON.stringify({ type: "auth", token: tokenRef.current }));
       };
 
@@ -60,6 +59,7 @@ export default function TerminalPanel({ t }) {
           try {
             const message = JSON.parse(value);
             if (message.type === "ready") {
+              reconnectCount = 0;
               setConnected(true);
               setStarting(false);
               setError("");
