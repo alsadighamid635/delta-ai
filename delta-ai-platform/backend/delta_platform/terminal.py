@@ -133,7 +133,7 @@ class TerminalManager:
             item = self._get(proposal_id)
             if item["status"] != "pending_approval":
                 raise ValueError("This proposal is no longer awaiting approval.")
-            if any(other["status"] == "running" for other in self._items.values()):
+            if any(other["status"] in {"starting", "running"} for other in self._items.values()):
                 raise RuntimeError("A terminal command is already running.")
             item["status"] = "starting"
             self._audit("approved", item)
@@ -159,7 +159,7 @@ class TerminalManager:
                 cwd=str(self.home),
                 close_fds=True,
                 start_new_session=True,
-                env={**os.environ, "TERM": "xterm-256color"},
+                env={key: os.environ[key] for key in ("PATH", "LANG", "LC_ALL", "TMPDIR") if key in os.environ} | {"HOME": str(self.home), "TERM": "xterm-256color"},
             )
             os.close(slave_fd)
             slave_fd = None
