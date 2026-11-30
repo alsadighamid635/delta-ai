@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .settings import settings
 from .store import KnowledgeStore
+from .terminal import router as terminal_router
 
 knowledge_store = KnowledgeStore(settings.database_path)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -30,6 +31,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Delta AI Local API", version=__version__,
     description="Local-first cybersecurity knowledge and application services.",
     lifespan=lifespan)
+app.include_router(terminal_router)
 
 class SearchRequest(BaseModel):
     query: str = Field(min_length=2, max_length=500)
