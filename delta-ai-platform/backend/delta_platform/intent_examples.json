@@ -1,0 +1,61 @@
+{
+  "intents": {
+    "list_files": {
+      "description": "عرض الملفات والمجلدات في المجلد الحالي",
+      "command": "ls -la"
+    },
+    "show_directory": {
+      "description": "عرض مسار المجلد الحالي",
+      "command": "pwd"
+    },
+    "show_user": {
+      "description": "عرض اسم المستخدم الحالي",
+      "command": "whoami"
+    },
+    "show_disk_usage": {
+      "description": "عرض مساحة الأقراص والمساحة المتاحة",
+      "command": "df -h ."
+    }
+  },
+  "examples": [
+    {"text": "اعرض الملفات", "intent": "list_files"},
+    {"text": "ما هي الملفات الموجودة هنا", "intent": "list_files"},
+    {"text": "اعرض محتويات المجلد الحالي", "intent": "list_files"},
+    {"text": "قائمة الملفات والمجلدات", "intent": "list_files"},
+    {"text": "ارني ما بداخل هذا المجلد", "intent": "list_files"},
+    {"text": "list files", "intent": "list_files"},
+    {"text": "show files in this folder", "intent": "list_files"},
+    {"text": "list directory contents", "intent": "list_files"},
+    {"text": "what files are here", "intent": "list_files"},
+
+    {"text": "اعرض المسار الحالي", "intent": "show_directory"},
+    {"text": "في اي مجلد انا الان", "intent": "show_directory"},
+    {"text": "ما هو مكان عملي الحالي", "intent": "show_directory"},
+    {"text": "اعرفني مسار المجلد", "intent": "show_directory"},
+    {"text": "اطبع المسار الحالي", "intent": "show_directory"},
+    {"text": "show current directory", "intent": "show_directory"},
+    {"text": "print working directory", "intent": "show_directory"},
+    {"text": "where am i", "intent": "show_directory"},
+    {"text": "current path", "intent": "show_directory"},
+
+    {"text": "من هو المستخدم الحالي", "intent": "show_user"},
+    {"text": "اعرض اسم المستخدم", "intent": "show_user"},
+    {"text": "بأي حساب اعمل", "intent": "show_user"},
+    {"text": "ما اسم حساب النظام", "intent": "show_user"},
+    {"text": "اعرف المستخدم الذي سجل الدخول", "intent": "show_user"},
+    {"text": "show current user", "intent": "show_user"},
+    {"text": "who am i logged in as", "intent": "show_user"},
+    {"text": "print username", "intent": "show_user"},
+    {"text": "current account name", "intent": "show_user"},
+
+    {"text": "كم المساحة المتبقية في القرص", "intent": "show_disk_usage"},
+    {"text": "اعرض مساحة التخزين", "intent": "show_disk_usage"},
+    {"text": "ما حجم المساحة المستخدمة والمتاحة", "intent": "show_disk_usage"},
+    {"text": "تحقق من مساحة القرص", "intent": "show_disk_usage"},
+    {"text": "اعرض استخدام الاقراص", "intent": "show_disk_usage"},
+    {"text": "show disk space", "intent": "show_disk_usage"},
+    {"text": "check available disk storage", "intent": "show_disk_usage"},
+    {"text": "disk usage report", "intent": "show_disk_usage"},
+    {"text": "how much free disk space", "intent": "show_disk_usage"}
+  ]
+}
