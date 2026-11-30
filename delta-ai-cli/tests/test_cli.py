@@ -4,7 +4,14 @@ from delta_ai_cli import __version__
 from delta_ai_cli.app import dispatch, main
 from delta_ai_cli.diagnostics import collect
 from delta_ai_cli.platform_info import detect_environment
-from delta_ai_cli.storage import data_dir, event_count
+from delta_ai_cli.storage import (
+    SCHEMA_VERSION,
+    backup_database,
+    connect,
+    data_dir,
+    event_count,
+    restore_database,
+)
 
 
 def test_version_is_semver():
@@ -121,3 +128,100 @@ def test_detects_regular_ubuntu():
     )
     assert result["runtime"] == "ubuntu"
     assert result["distribution"] == "ubuntu"
+
+
+def test_database_migrates_existing_audit_log_without_losing_events(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
+    legacy = tmp_path / "delta-ai-cli.sqlite3"
+    import sqlite3
+
+    with sqlite3.connect(legacy) as connection:
+        connection.execute(
+            "CREATE TABLE audit_log ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, "
+            "details TEXT NOT NULL DEFAULT '', "
+            "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        )
+        connection.execute(
+            "INSERT INTO audit_log(event, details) VALUES ('before_migration', 'preserve me')"
+        )
+
+    with connect() as connection:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        assert connection.execute(
+            "SELECT event, details FROM audit_log"
+        ).fetchone() == ("before_migration", "preserve me")
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )
+        }
+    assert {"knowledge_items", "knowledge_sources", "knowledge_tags", "knowledge_item_tags"} <= tables
+
+
+def test_database_backup_and_restore_preserve_data(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path / "live"))
+    with connect() as connection:
+        connection.execute(
+            "INSERT INTO audit_log(event, details) VALUES ('backup_test', 'retained')"
+        )
+        connection.execute(
+            "INSERT INTO knowledge_items(title, content) VALUES ('Local note', 'Example content')"
+        )
+
+    backup = backup_database(tmp_path / "backup.sqlite3")
+    restored = restore_database(backup, tmp_path / "restored.sqlite3")
+
+    with connect() as live:
+        assert live.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0] == 1
+    import sqlite3
+
+    with sqlite3.connect(restored) as recovered:
+        assert recovered.execute(
+            "SELECT event, details FROM audit_log"
+        ).fetchone() == ("backup_test", "retained")
+        assert recovered.execute(
+            "SELECT title, content FROM knowledge_items"
+        ).fetchone() == ("Local note", "Example content")
+        assert recovered.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+
+
+def test_backup_refuses_to_overwrite_existing_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path / "live"))
+    destination = tmp_path / "existing.sqlite3"
+    destination.write_bytes(b"keep this")
+    try:
+        backup_database(destination)
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError("backup must not overwrite an existing file")
+    assert destination.read_bytes() == b"keep this"
+
+
+def test_restore_refuses_to_overwrite_existing_database(monkeypatch, tmp_path):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path / "live"))
+    backup = backup_database(tmp_path / "backup.sqlite3")
+    destination = tmp_path / "existing.sqlite3"
+    destination.write_bytes(b"keep this")
+    try:
+        restore_database(backup, destination)
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError("restore must not overwrite an existing file")
+    assert destination.read_bytes() == b"keep this"
+
+
+def test_restore_rejects_invalid_backup_without_creating_target(tmp_path):
+    source = tmp_path / "invalid.sqlite3"
+    source.write_bytes(b"not a sqlite database")
+    destination = tmp_path / "restored.sqlite3"
+    try:
+        restore_database(source, destination)
+    except Exception:
+        pass
+    else:
+        raise AssertionError("invalid backup must be rejected")
+    assert not destination.exists()
