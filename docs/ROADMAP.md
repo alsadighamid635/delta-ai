@@ -20,7 +20,8 @@ Acceptance: CLI starts on supported Python, reports version and environment, per
 - [x] Add versioned capability fields to diagnostics (schema version 1).
 - [x] Add explicit JSON diagnostics export that refuses to overwrite existing files.
 - [ ] Validate detection on native Termux and Ubuntu PRoot installations.
-- [ ] Add database migrations, backup, restore, and local knowledge schema.
+- [x] Add SQLite schema migrations with version tracking and a structured local knowledge schema.
+- [x] Add consistent SQLite backup and non-destructive restore to a new file; refuse overwrites.
 
 ## v0.3 — USB / OTG discovery
 
