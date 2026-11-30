@@ -1,6 +1,6 @@
-# Delta AI CLI v0.1.0
+# Delta AI CLI v0.1.0 foundation / v0.2 development
 
-The first local CLI foundation. It uses only the Python standard library and SQLite; it does not require API keys, hosted services, model weights, Node.js, or network access after installation.
+Delta AI is a local-first CLI built with the Python standard library and SQLite. It does not require API keys, hosted services, model weights, or network access at runtime.
 
 ## Run from a checkout
 
@@ -10,20 +10,26 @@ PYTHONPATH=delta-ai-cli python3 -m delta_ai_cli
 PYTHONPATH=delta-ai-cli python3 -m delta_ai_cli --doctor --json
 ```
 
-## Included in v0.1
+## Current foundation
 
-- Interactive command loop: `help`, `status`, `doctor`, `db`, `exit`.
-- Read-only host and optional-tool discovery (`adb`, `fastboot`, `nmap`, `git`, `curl`). The tools are detected, never invoked.
+- Interactive commands: `help`, `status`, `doctor`, `db`, `exit`.
+- Read-only discovery of optional tools (`adb`, `fastboot`, `nmap`, `git`, `curl`). Detected tools are never invoked.
 - Local SQLite audit log under `~/.local/share/delta-ai` or `DELTA_AI_DATA_DIR`.
 - JSON diagnostics for reproducible support reports.
 
+## v0.2 platform detection work
+
+The development branch on `main` is extending diagnostics to identify native Termux, Ubuntu, and Ubuntu under PRoot, including distribution, effective UID, root status, and inherited visibility of the Termux prefix.
+
+These are environment indicators, not proof of device permissions. USB access is explicitly reported as `not_tested`; no USB device is opened or queried by this detection layer. A Termux path inherited inside PRoot does not mean the process has native Termux device access.
+
 ## Safety boundary
 
-This release does not run shell commands, connect to phones, scan networks, unlock bootloaders, flash firmware, erase data, or bypass device protections. Those capabilities require dedicated adapters, explicit scope, tests, and user approval in later releases.
+The CLI does not execute shell commands, connect to phones, scan networks, unlock bootloaders, flash firmware, erase data, or bypass device protections. Future device and execution adapters require explicit scope, bounded operations, tests, and user approval.
 
 ## Compatibility
 
-Python 3.10 or newer is required. The code intentionally uses the standard library to keep the first release small and suitable for ARMHF where a compatible Python runtime is available. USB/OTG access is not inferred from running inside Termux or PRoot.
+Python 3.10 or newer is required. The implementation remains standard-library-first for ARMHF compatibility. USB/OTG access is never inferred from running inside Termux or PRoot.
 
 ## Tests
 
