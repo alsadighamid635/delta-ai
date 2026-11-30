@@ -21,6 +21,14 @@ class CommandIntentModelTests(unittest.TestCase):
         self.assertEqual(result["command"], "ls -la")
         self.assertEqual(result["safety"], "read-only")
 
+    def test_arabic_typo_and_colloquial_file_requests_map_to_ls(self):
+        for text in ("أعرض الملفات الموجدة", "شنو الملفات الموجودة هنا", "وريني الملفات"):
+            with self.subTest(text=text):
+                result = self.model.classify(text)
+                self.assertTrue(result["recognized"])
+                self.assertEqual(result["intent"], "list_files")
+                self.assertEqual(result["command"], "ls -la")
+
     def test_english_directory_request_maps_to_pwd(self):
         result = self.model.classify("show me the current working directory")
         self.assertTrue(result["recognized"])
