@@ -227,7 +227,7 @@ export default function App() {
       if (!response.ok) throw new Error(data.detail || t.commandFailed);
       setMessages((items) => [...items.map((item) => item.commandProposal?.id === proposalId
         ? {...item, commandProposal:{...item.commandProposal,status:"approved"}}
-        : item), {role:"assistant",text:t.commandApproved + "\\n" + data.command,time:Date.now()}]);
+        : item), {role:"assistant",text:t.commandApproved + "\n" + data.command,time:Date.now()}]);
       setPage("terminal");
     } catch (err) {
       updateProposalStatus(proposalId, "failed");
