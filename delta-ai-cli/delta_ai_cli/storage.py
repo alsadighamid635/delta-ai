@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 
@@ -30,14 +31,15 @@ def connect() -> sqlite3.Connection:
 
 
 def record_event(event: str, details: str = "") -> None:
-    with connect() as connection:
-        connection.execute(
-            "INSERT INTO audit_log(event, details) VALUES (?, ?)",
-            (event, details[:1000]),
-        )
+    with closing(connect()) as connection:
+        with connection:
+            connection.execute(
+                "INSERT INTO audit_log(event, details) VALUES (?, ?)",
+                (event, details[:1000]),
+            )
 
 
 def event_count() -> int:
-    with connect() as connection:
+    with closing(connect()) as connection:
         row = connection.execute("SELECT COUNT(*) FROM audit_log").fetchone()
         return int(row[0]) if row else 0
