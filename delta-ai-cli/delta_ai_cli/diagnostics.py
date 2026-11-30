@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import platform
 import shutil
-import sys
+import struct
 
 TOOLS = ("adb", "fastboot", "nmap", "git", "curl")
 
@@ -14,7 +14,7 @@ def collect() -> dict:
         "release": platform.release() or "unknown",
         "machine": platform.machine() or "unknown",
         "python": platform.python_version(),
-        "python_bits": platform.architecture()[0],
+        "python_bits": "{0}-bit".format(struct.calcsize("P") * 8),
         "available_tools": {name: shutil.which(name) for name in TOOLS},
         "usb_note": (
             "USB/OTG access is not assumed. Android host permissions and the "
