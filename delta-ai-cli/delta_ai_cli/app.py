@@ -6,15 +6,15 @@ import json
 import sys
 
 from . import __version__
-from .diagnostics import collect
+from .diagnostics import collect, export_report
 from .storage import data_dir, event_count, record_event
 
 BANNER = r"""
  ____       _ _          _    ___
-|  _ \  ___| | |_ __ _  / \  |_ _|
-| | | |/ _ \ | __/ _` |/ _ \  | |
-| |_| |  __/ | || (_| / ___ \ | |
-|____/ \___|_|\__\__,_/_/   \_\___|
+|  _ \\  ___| | |_ __ _  / \\  |_ _|
+| | | |/ _ \\ | __/ _` |/ _ \\  | |
+| |_| |  __/ | || (_| / ___ \\ | |
+|____/ \\___|_|\\__\\__,_/_/   \\___|
        LOCAL MOBILE & CYBERSECURITY ASSISTANT
 """
 
@@ -46,7 +46,7 @@ def print_doctor() -> None:
     print("Read-only environment report")
     for key in ("os", "release", "machine", "python", "python_bits"):
         print("{0:12}: {1}".format(key, info[key]))
-    print("\nRuntime environment:")
+    print("\\nRuntime environment:")
     print("  Runtime          :", environment["runtime"])
     print("  Distribution     :", environment["distribution_name"])
     print("  Effective UID    :", environment["effective_uid"])
@@ -54,10 +54,13 @@ def print_doctor() -> None:
     print("  UID scope        :", environment["uid_scope"])
     print("  Termux path seen :", environment["termux_prefix_visible"])
     print("  USB access       :", environment["usb_access"])
-    print("\nOptional tools (presence only; none are executed):")
+    print("\\nCapabilities:")
+    for name, state in info["capabilities"].items():
+        print("  {0:26} {1}".format(name, state))
+    print("\\nOptional tools (presence only; none are executed):")
     for name, path in info["available_tools"].items():
         print("  {0:10} {1}".format(name, path or "not installed"))
-    print("\nUSB note:", info["usb_note"])
+    print("\\nUSB note:", info["usb_note"])
 
 
 def dispatch(command: str) -> bool:
@@ -88,24 +91,42 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version="Delta AI {0}".format(__version__))
     parser.add_argument("--doctor", action="store_true", help="run read-only diagnostics and exit")
     parser.add_argument("--json", action="store_true", help="with --doctor, emit JSON")
+    parser.add_argument(
+        "--export-diagnostics",
+        metavar="PATH",
+        help="with --doctor, create a JSON report at PATH (refuses to overwrite)",
+    )
     args = parser.parse_args(argv)
+    if args.export_diagnostics and not args.doctor:
+        parser.error("--export-diagnostics requires --doctor")
+    if args.json and args.export_diagnostics:
+        parser.error("--json and --export-diagnostics cannot be combined")
     if args.doctor:
         result = collect()
-        if args.json:
+        if args.export_diagnostics:
+            try:
+                destination = export_report(args.export_diagnostics, result)
+            except OSError as error:
+                print("Could not export diagnostics: {0}".format(error), file=sys.stderr)
+                return 1
+            print("Diagnostics exported:", destination)
+            record_event("doctor_export", str(destination))
+        elif args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
+            record_event("doctor", "one-shot")
         else:
             print_doctor()
-        record_event("doctor", "one-shot")
+            record_event("doctor", "one-shot")
         return 0
 
     print(BANNER)
     print("Version:", __version__, "| Data:", data_dir())
-    print("Type 'help' for commands. Diagnostics are read-only.\n")
+    print("Type 'help' for commands. Diagnostics are read-only.\\n")
     while True:
         try:
             command = input("DELTA > ")
         except (EOFError, KeyboardInterrupt):
-            print("\nDelta AI: session ended.")
+            print("\\nDelta AI: session ended.")
             return 0
         if not dispatch(command):
             return 0
