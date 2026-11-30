@@ -14,7 +14,7 @@ if [[ "${DELTA_AI_SKIP_UPDATE:-0}" != "1" && "${DELTA_AI_LAUNCHER_REFRESHED:-0}"
   printf '\n[Delta AI] Checking the latest main version...\n'
   git -C "$ROOT" pull --ff-only origin main || fail "Update failed. No reset or force operation was attempted. For offline startup: DELTA_AI_SKIP_UPDATE=1 delta-ai"
   export DELTA_AI_LAUNCHER_REFRESHED=1
-  exec "$ROOT/scripts/delta-ai" "$@"
+  exec bash "$ROOT/scripts/delta-ai" "$@"
 fi
 PYTHON="$(command -v python3 || command -v python)"
 export PYTHONPATH="$PACKAGE${PYTHONPATH:+:$PYTHONPATH}"
