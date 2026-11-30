@@ -293,3 +293,36 @@ body,.app-shell{background:#fff;color:#202123}
   .command-proposal-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .command-proposal-actions button { padding-inline: 7px; font-size: 10px; }
 }
+
+
+/* Keep touch scrolling inside xterm instead of chaining to the page. */
+.delta-xterm-host,
+.delta-xterm-host .xterm-viewport {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.delta-xterm-host .xterm-viewport { scrollbar-width: thin; }
+.terminal-task-running,
+.terminal-task-report {
+  margin-top: 14px; padding: 14px; border: 1px solid #e2e5e3;
+  border-radius: 12px; background: #fafcfb; color: #303a34;
+  font-size: 12px; line-height: 1.8;
+}
+.terminal-task-report h3 { margin: 0 0 12px; font-size: 14px; }
+.terminal-task-field { margin-top: 12px; }
+.terminal-task-field > strong { display: block; margin-bottom: 6px; color: #59665f; font-size: 11px; }
+.terminal-task-field p { margin: 0; }
+.terminal-task-field pre {
+  max-width: 100%; margin: 0; padding: 10px; overflow: auto;
+  border-radius: 8px; background: #101714; color: #d8eee2;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 11px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.terminal-task-field .terminal-task-output { max-height: 260px; overflow: auto; overscroll-behavior: contain; }
+.task-result-success { color: #16835e; }
+.task-result-failure { color: #b5473d; }
+@media (max-width: 600px) {
+  .terminal-task-report, .terminal-task-running { padding: 11px; }
+  .terminal-task-field .terminal-task-output { max-height: 220px; }
+}
