@@ -14,7 +14,7 @@ class TerminalManagerTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    def test_proposal_starts_command_without_manual_approval(self):
+    def test_execute_starts_command_without_manual_approval(self):
         item = self.manager.execute("printf 'delta-auto-run-ok\\n'")
         self.assertIn(item["status"], {"starting", "running", "completed"})
         deadline = time.monotonic() + 5
@@ -26,7 +26,7 @@ class TerminalManagerTests(unittest.TestCase):
         self.assertIn("delta-auto-run-ok", state["output"])
 
     def test_direct_command_runs_in_a_pty_and_records_output(self):
-        item = self.manager.propose("printf 'delta-pty-ok\\n'")
+        item = self.manager.execute("printf 'delta-pty-ok\\n'")
         deadline = time.monotonic() + 5
         state = self.manager.state()["items"][0]
         while state["status"] in {"starting", "running"} and time.monotonic() < deadline:
@@ -41,13 +41,13 @@ class TerminalManagerTests(unittest.TestCase):
 
     def test_system_destructive_commands_are_blocked(self):
         with self.assertRaises(ValueError):
-            self.manager.propose("rm -rf /")
+            self.manager.execute("rm -rf /")
         with self.assertRaises(ValueError):
-            self.manager.propose("shutdown now")
+            self.manager.execute("shutdown now")
 
     def test_command_size_is_bounded(self):
         with self.assertRaises(ValueError):
-            self.manager.propose("x" * 4001)
+            self.manager.execute("x" * 4001)
 
 
 if __name__ == "__main__":
