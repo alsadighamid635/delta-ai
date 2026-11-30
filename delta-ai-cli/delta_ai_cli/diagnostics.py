@@ -42,5 +42,5 @@ def export_report(destination: str, report: dict | None = None) -> Path:
     payload = collect() if report is None else report
     with target.open("x", encoding="utf-8") as stream:
         json.dump(payload, stream, ensure_ascii=False, indent=2)
-        stream.write("\\n")
+        stream.write("\n")
     return target
