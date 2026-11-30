@@ -52,3 +52,18 @@ Interactive database commands:
 - `db restore "BACKUP_PATH" "NEW_DATABASE_PATH"` — validate and restore into a new file.
 
 Backup and restore refuse to overwrite existing paths. Restore never replaces the active database; it creates a separate database file for inspection and deliberate use. The destination directory must already exist. The data directory is restricted to owner-only access where supported (0700), and database/backup files are created owner-readable and writable only (0600). Keep backups in a private location because they may contain local audit and knowledge data.
+
+
+## Local knowledge management
+
+Knowledge records are stored only in the local SQLite database. No cloud service or model API is used.
+
+Interactive commands:
+
+- \`knowledge add "TITLE" "CONTENT" [TYPE]\` — add a note (type defaults to \`note\`).
+- \`knowledge list [LIMIT]\` — list newest records (default 20; maximum 100).
+- \`knowledge search "QUERY"\` — literal substring search in titles and content.
+- \`knowledge show ID\` — display one complete record.
+- \`knowledge delete ID\` — request an explicit yes/no confirmation before deletion.
+
+Titles and content must not be empty. Titles are limited to 200 characters and content to 100,000 characters. SQL values are parameterized, search wildcard characters are treated literally, and add/delete operations are recorded in the local audit log. The initial interface does not yet edit records or attach source metadata and tags.
