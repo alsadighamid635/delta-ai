@@ -131,7 +131,7 @@ def approve_command(payload: CommandApprovalRequest, _: None = Depends(_require_
         if proposal["command"] not in allowed_commands:
             raise HTTPException(status_code=403, detail="The proposed command is not in the trained command catalogue.")
         try:
-            terminal_sessions.write(session, proposal["command"] + "\\n")
+            terminal_sessions.write(session, proposal["command"] + "\n")
         except (ValueError, RuntimeError) as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
