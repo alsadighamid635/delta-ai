@@ -12,7 +12,7 @@ cat > "$TMP" <<EOF
 set -Eeuo pipefail
 DELTA_AI_ROOT="\${DELTA_AI_ROOT:-$ROOT_Q}"
 export DELTA_AI_ROOT
-exec bash "$DELTA_AI_ROOT/scripts/delta-ai" "\$@"
+exec bash "\$DELTA_AI_ROOT/scripts/delta-ai" "\$@"
 EOF
 chmod 755 "$TMP"
 mv -f "$TMP" "$PREFIX/bin/delta-ai"
