@@ -124,11 +124,13 @@ function TerminalPanel({ t }) {
     if (!command.trim() || busy || !connected) return;
     setBusy(true); setError("");
     try {
-      await api("/execute", {method: "POST", body: JSON.stringify({command})});
+      const started = await api("/execute", {method: "POST", body: JSON.stringify({command})});
       setCommand("");
+      setItems((current) => [...current.filter((item) => item.id !== started.id), started].slice(-20));
       await refresh();
-    } catch (err) { setError(err.message || t.terminalError); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setError("Execution request failed: " + (err.message || t.terminalError));
+    } finally { setBusy(false); }
   }
 
   async function stop() {
@@ -148,26 +150,31 @@ function TerminalPanel({ t }) {
       <div className="terminal-heading"><Terminal size={16}/><strong>{t.terminal}</strong></div>
       <span className={"terminal-connection " + statusClass}><i/>{statusText}</span>
     </div>
-    <div className="terminal-screen">
-      <div className="terminal-line terminal-muted">DELTA TERMINAL BRIDGE · LOCAL PTY</div>
-      <div className={"terminal-line " + (connected ? "terminal-success" : "terminal-warning")}>{connected ? t.terminalConnected : t.terminalWaiting}</div>
-      <div className="terminal-line terminal-muted">{t.terminalPlannerNote}</div>
-      {!connected && <div className="terminal-line terminal-warning">{error || t.terminalError}</div>}
+    <div className="terminal-screen" role="log" aria-live="polite" aria-relevant="additions text">
+      <div className="terminal-line terminal-muted">DELTA TERMINAL · UBUNTU LOCAL SHELL</div>
+      <div className={"terminal-line " + (connected ? "terminal-success" : "terminal-warning")}>{connected ? "Connected · local PTY ready" : "Disconnected · terminal bridge unavailable"}</div>
+      {recent.length === 0 && <div className="terminal-empty">
+        <div className="terminal-line terminal-muted">No commands yet.</div>
+        <div className="terminal-line terminal-muted">Enter a shell command below. Output will appear here.</div>
+      </div>}
       {recent.map((item) => <div className="terminal-record" key={item.id}>
-        <div className="terminal-record-command"><span>ubuntu $</span> {item.command}</div>
-        <div className="terminal-record-status">{item.status === "pending_approval" ? t.terminalPending : ["running", "starting", "stopping"].includes(item.status) ? t.terminalRunning : item.status === "completed" ? t.terminalCompleted : item.status === "rejected" ? t.terminalRejected : item.status === "timed_out" ? t.terminalTimedOut : t.terminalFailed}</div>
+        <div className="terminal-record-command"><span className="terminal-dollar">$</span> {item.command}</div>
+        <div className="terminal-record-status">{["running", "starting", "stopping"].includes(item.status) ? "RUNNING · command in progress" : item.status === "completed" ? "COMPLETED · exit " + item.exit_code : item.status === "timed_out" ? "TIMED OUT" : "FAILED · exit " + item.exit_code}</div>
         {["running", "starting"].includes(item.status) && <button type="button" className="terminal-stop" disabled={busy} onClick={stop}>{t.terminalStop}</button>}
-        <div className="terminal-output-label">{t.terminalOutput}{item.exit_code !== null ? " · exit " + item.exit_code : ""}</div>
-        <pre className="terminal-output">{item.output || t.terminalNoOutput}</pre>
+        <pre className="terminal-output">{item.output || (["running", "starting"].includes(item.status) ? "Waiting for process output…" : "Process returned no output.")}</pre>
       </div>)}
-      <form className="terminal-command-form" onSubmit={propose}>
-        <label htmlFor="delta-terminal-command">{t.terminalCommandLabel}</label>
-        <textarea id="delta-terminal-command" rows={3} value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={(event) => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault();event.currentTarget.form?.requestSubmit();}}} placeholder={t.terminalCommandPlaceholder} disabled={busy} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" aria-describedby="delta-terminal-input-help"/>
-        <p id="delta-terminal-input-help" className="terminal-input-help">{connected ? t.terminalPlannerNote : t.terminalOffline + " — " + t.terminalPlannerNote}</p>
-        <button type="submit" disabled={!connected || busy || !command.trim()}>{t.terminalPropose}</button>
-      </form>
-      {error && connected && <div className="terminal-error">{error}</div>}
+      {error && <div className="terminal-error-line"><span>!</span> {error}</div>}
+      <div className="terminal-ready-prompt"><span>$</span><b aria-hidden="true">_</b></div>
     </div>
+    <form className="terminal-command-form" onSubmit={propose}>
+      <label htmlFor="delta-terminal-command">{t.terminalCommandLabel}</label>
+      <div className="terminal-input-row">
+        <span className="terminal-input-dollar" aria-hidden="true">$</span>
+        <textarea id="delta-terminal-command" rows={2} value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={(event) => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault();event.currentTarget.form?.requestSubmit();}}} placeholder={t.terminalCommandPlaceholder} disabled={busy || !connected} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" aria-describedby="delta-terminal-input-help"/>
+      </div>
+      <p id="delta-terminal-input-help" className="terminal-input-help">{connected ? t.terminalPlannerNote : (error || "Terminal bridge is offline. Update and restart the backend, then reload this page.")}</p>
+      <button type="submit" disabled={!connected || busy || !command.trim()}>{t.terminalPropose}</button>
+    </form>
   </section>;
 }
 
