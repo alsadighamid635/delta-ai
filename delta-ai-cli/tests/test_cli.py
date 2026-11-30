@@ -339,3 +339,11 @@ def test_knowledge_list_limit_is_bounded(monkeypatch, tmp_path):
         pass
     else:
         raise AssertionError("list limit above 100 must be rejected")
+
+
+def test_cli_accepts_english_commands_and_rejects_arabic_aliases(capsys):
+    assert dispatch("help") is True
+    assert "Available commands:" in capsys.readouterr().out
+    for command in ("مساعدة", "حالة", "تشخيص", "خروج"):
+        assert dispatch(command) is True
+        assert "Unknown command" in capsys.readouterr().out
