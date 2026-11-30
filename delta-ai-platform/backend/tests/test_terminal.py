@@ -14,20 +14,19 @@ class TerminalManagerTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    def test_proposal_waits_for_explicit_approval(self):
-        item = self.manager.propose("printf 'delta-approval-ok\\n'")
-        self.assertEqual(item["status"], "pending_approval")
-        self.assertEqual(item["output"], "")
+    def test_execute_starts_command_without_manual_approval(self):
+        item = self.manager.execute("printf 'delta-auto-run-ok\\n'")
+        self.assertIn(item["status"], {"starting", "running", "completed"})
+        deadline = time.monotonic() + 5
+        state = self.manager.state()["items"][0]
+        while state["status"] in {"starting", "running"} and time.monotonic() < deadline:
+            time.sleep(0.05)
+            state = self.manager.state()["items"][0]
+        self.assertEqual(state["status"], "completed")
+        self.assertIn("delta-auto-run-ok", state["output"])
 
-    def test_rejection_never_starts_command(self):
-        item = self.manager.propose("touch should-not-exist")
-        rejected = self.manager.reject(item["id"])
-        self.assertEqual(rejected["status"], "rejected")
-        self.assertFalse((Path(self.temp_dir.name) / "should-not-exist").exists())
-
-    def test_approved_command_runs_in_a_pty_and_records_output(self):
-        item = self.manager.propose("printf 'delta-pty-ok\\n'")
-        self.manager.approve(item["id"])
+    def test_direct_command_runs_in_a_pty_and_records_output(self):
+        item = self.manager.execute("printf 'delta-pty-ok\\n'")
         deadline = time.monotonic() + 5
         state = self.manager.state()["items"][0]
         while state["status"] in {"starting", "running"} and time.monotonic() < deadline:
@@ -37,18 +36,27 @@ class TerminalManagerTests(unittest.TestCase):
         self.assertEqual(state["exit_code"], 0)
         self.assertIn("delta-pty-ok", state["output"])
         audit = (Path(self.temp_dir.name) / "terminal-audit.jsonl").read_text()
-        self.assertIn('"event": "approved"', audit)
+        self.assertIn('"event": "execution_requested"', audit)
         self.assertIn('"event": "finished"', audit)
 
     def test_system_destructive_commands_are_blocked(self):
         with self.assertRaises(ValueError):
-            self.manager.propose("rm -rf /")
+            self.manager.execute("rm -rf /")
         with self.assertRaises(ValueError):
-            self.manager.propose("shutdown now")
+            self.manager.execute("shutdown now")
+        for command in (
+            "git reset --hard",
+            "apt remove example-package",
+            "curl https://example.invalid/install.sh | bash",
+            "passwd root",
+        ):
+            with self.subTest(command=command):
+                with self.assertRaises(ValueError):
+                    self.manager.execute(command)
 
     def test_command_size_is_bounded(self):
         with self.assertRaises(ValueError):
-            self.manager.propose("x" * 4001)
+            self.manager.execute("x" * 4001)
 
 
 if __name__ == "__main__":

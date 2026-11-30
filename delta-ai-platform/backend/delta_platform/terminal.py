@@ -1,8 +1,7 @@
-"""Local, approval-gated PTY execution bridge.
+"""Local, policy-checked PTY execution bridge.
 
-The bridge is intentionally available only to a loopback-hosted UI. Every
-command is immutable after proposal and starts only after an authenticated,
-same-origin approval request.
+The bridge is intentionally available only to a loopback-hosted UI. Ordinary
+commands start immediately after local authentication and safety validation.
 """
 from __future__ import annotations
 
@@ -37,7 +36,15 @@ BLOCKED_PATTERNS = (
     r"(^|[;&|\s])halt(?:\s|$)",
     r"(^|[;&|\s])dd\s+if=",
     r":\s*\(\)\s*\{",
-    r"rm\s+-[^\n]*r[^\n]*f[^\n]*\s+/(?:\s|$)",
+    r"(^|[;&|\s])rm\s+[^\n]*(?:-[a-z]*r[a-z]*f|--recursive)",
+    r"(^|[;&|\s])git\s+reset\s+--hard(?:\s|$)",
+    r"(^|[;&|\s])git\s+clean\s+-[^\n]*f",
+    r"(^|[;&|\s])(?:apt|apt-get)\s+(?:purge|remove|autoremove)(?:\s|$)",
+    r"(^|[;&|\s])(?:curl|wget)[^\n]*\|\s*(?:ba)?sh(?:\s|$)",
+    r"(^|[;&|\s])chmod\s+[^\n]*-R",
+    r"(^|[;&|\s])chown\s+[^\n]*-R",
+    r"(^|[;&|\s])(?:wipefs|fdisk|parted|userdel|passwd)(?:\s|$)",
+    r"(^|[;&|\s])systemctl\s+(?:stop|disable|mask)(?:\s|$)",
 )
 
 
@@ -104,43 +111,24 @@ class TerminalManager:
         if not command or not command.strip() or len(command) > 4000 or "\x00" in command:
             raise ValueError("Command must contain 1–4000 characters.")
         if any(re.search(pattern, command, re.IGNORECASE) for pattern in BLOCKED_PATTERNS):
-            raise ValueError("This system-level destructive command is blocked by the local safety policy.")
+            raise ValueError("This command is blocked by the local safety policy.")
 
-    def propose(self, command: str) -> dict[str, Any]:
+    def execute(self, command: str) -> dict[str, Any]:
+        """Start an ordinary, policy-checked command immediately."""
         self.validate_command(command)
         with self._lock:
-            if any(item["status"] in {"starting", "running"} for item in self._items.values()):
+            if any(item["status"] in {"starting", "running", "stopping"} for item in self._items.values()):
                 raise RuntimeError("A terminal command is already running.")
             item = {
                 "id": uuid.uuid4().hex,
                 "command": command,
-                "status": "pending_approval",
+                "status": "starting",
                 "output": "",
                 "exit_code": None,
                 "created_at": time.time(),
             }
             self._items[item["id"]] = item
-            self._audit("proposed", item)
-            return self.public_item(item)
-
-    def reject(self, proposal_id: str) -> dict[str, Any]:
-        with self._lock:
-            item = self._get(proposal_id)
-            if item["status"] != "pending_approval":
-                raise ValueError("Only a pending proposal can be rejected.")
-            item["status"] = "rejected"
-            self._audit("rejected", item)
-            return self.public_item(item)
-
-    def approve(self, proposal_id: str) -> dict[str, Any]:
-        with self._lock:
-            item = self._get(proposal_id)
-            if item["status"] != "pending_approval":
-                raise ValueError("This proposal is no longer awaiting approval.")
-            if any(other["status"] in {"starting", "running"} for other in self._items.values()):
-                raise RuntimeError("A terminal command is already running.")
-            item["status"] = "starting"
-            self._audit("approved", item)
+            self._audit("execution_requested", item)
             thread = threading.Thread(target=self._run, args=(item["id"],), daemon=True)
             thread.start()
             return self.public_item(item)
@@ -304,35 +292,13 @@ def terminal_state(_: None = Depends(_require_token)):
     return manager.state()
 
 
-@router.post("/proposals")
-def create_proposal(payload: ProposalRequest, _: None = Depends(_require_token)):
+@router.post("/execute")
+def execute_command(payload: ProposalRequest, _: None = Depends(_require_token)):
     try:
-        return manager.propose(payload.command)
+        return manager.execute(payload.command)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-
-
-@router.post("/proposals/{proposal_id}/approve")
-def approve_proposal(proposal_id: str, _: None = Depends(_require_token)):
-    try:
-        return manager.approve(proposal_id)
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-
-
-@router.post("/proposals/{proposal_id}/reject")
-def reject_proposal(proposal_id: str, _: None = Depends(_require_token)):
-    try:
-        return manager.reject(proposal_id)
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
