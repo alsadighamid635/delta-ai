@@ -20,6 +20,11 @@
   "examples": [
     {"text": "اعرض الملفات", "intent": "list_files"},
     {"text": "ما هي الملفات الموجودة هنا", "intent": "list_files"},
+    {"text": "أعرض الملفات الموجدة", "intent": "list_files"},
+    {"text": "اعرض لي الملفات الموجودة في هذا المجلد", "intent": "list_files"},
+    {"text": "شنو الملفات الموجودة هنا", "intent": "list_files"},
+    {"text": "وريني الملفات", "intent": "list_files"},
+    {"text": "ما الموجود داخل المجلد", "intent": "list_files"},
     {"text": "اعرض محتويات المجلد الحالي", "intent": "list_files"},
     {"text": "قائمة الملفات والمجلدات", "intent": "list_files"},
     {"text": "ارني ما بداخل هذا المجلد", "intent": "list_files"},
