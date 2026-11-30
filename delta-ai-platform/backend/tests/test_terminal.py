@@ -14,10 +14,16 @@ class TerminalManagerTests(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    def test_proposal_waits_for_explicit_approval(self):
-        item = self.manager.propose("printf 'delta-approval-ok\\n'")
-        self.assertEqual(item["status"], "pending_approval")
-        self.assertEqual(item["output"], "")
+    def test_proposal_starts_command_without_manual_approval(self):
+        item = self.manager.propose("printf 'delta-auto-run-ok\\n'")
+        self.assertIn(item["status"], {"starting", "running", "completed"})
+        deadline = time.monotonic() + 5
+        state = self.manager.state()["items"][0]
+        while state["status"] in {"starting", "running"} and time.monotonic() < deadline:
+            time.sleep(0.05)
+            state = self.manager.state()["items"][0]
+        self.assertEqual(state["status"], "completed")
+        self.assertIn("delta-auto-run-ok", state["output"])
 
     def test_rejection_never_starts_command(self):
         item = self.manager.propose("touch should-not-exist")
@@ -37,7 +43,7 @@ class TerminalManagerTests(unittest.TestCase):
         self.assertEqual(state["exit_code"], 0)
         self.assertIn("delta-pty-ok", state["output"])
         audit = (Path(self.temp_dir.name) / "terminal-audit.jsonl").read_text()
-        self.assertIn('"event": "approved"', audit)
+        self.assertIn('"event": "execution_requested"', audit)
         self.assertIn('"event": "finished"', audit)
 
     def test_system_destructive_commands_are_blocked(self):
