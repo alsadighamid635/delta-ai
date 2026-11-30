@@ -26,6 +26,34 @@ PYTHONPATH=. python -m delta_platform
 
 The API listens on `127.0.0.1:8765`. The default data directory is `~/.local/share/delta-ai`. You can override it with `DELTA_AI_DATA_DIR`.
 
+### One-command startup (Ubuntu and Termux)
+
+After the initial project setup and dependency installation, install the short command once.
+
+**Inside Ubuntu** (the project is at `/root/delta-ai`):
+
+```bash
+cd /root/delta-ai && git pull --ff-only origin main && bash scripts/install-delta-ai-ubuntu.sh
+```
+
+After that, from any Ubuntu directory, start the application with:
+
+```bash
+delta-ai
+```
+
+**Inside Termux** (one-time wrapper installation):
+
+```bash
+mkdir -p "$PREFIX/bin" && curl -fsSL https://raw.githubusercontent.com/alsadighamid635/delta-ai/main/scripts/delta-ai-termux -o "$PREFIX/bin/delta-ai" && chmod 755 "$PREFIX/bin/delta-ai"
+```
+
+Then type `delta-ai` from any Termux directory. The wrapper enters the existing `ubuntu2404` proot and starts the same Ubuntu launcher.
+
+The launcher checks for a clean Git working tree and fast-forwards `main` before starting. It never overwrites uncommitted changes. It rebuilds the PWA only when its source files are newer than the built interface, then starts the local backend. Keep the terminal open and press `Ctrl+C` there to stop the server. If the server is already healthy, the launcher reports that instead of starting a duplicate process.
+
+For a deliberate offline start without checking GitHub, use `DELTA_AI_SKIP_UPDATE=1 delta-ai` inside Ubuntu.
+
 ### 2. Build the PWA
 
 In another terminal:
@@ -91,8 +119,9 @@ No existing databases or legacy application data are removed by the v0.1 foundat
 - The backend binds to loopback (`127.0.0.1`) by default.
 - Do not expose it to a LAN or the public internet without adding and reviewing authentication, origin controls, and transport security.
 - The PWA service worker does not cache API requests.
-- The current version does not execute terminal commands.
-- Terminal integration will be implemented as a separate, authenticated, allowlisted bridge with explicit approval for system changes.
+- Trained command requests are routed to a one-time proposal and an explicit approval step before they are sent to the attached local PTY.
+- The model only proposes commands from its fixed training catalogue; it does not generate arbitrary shell commands.
+- The direct legacy command endpoint is disabled.
 - proot is not a complete security sandbox.
 - The local language model is not yet available; no hosted LLM or pretrained weights are silently used.
 
