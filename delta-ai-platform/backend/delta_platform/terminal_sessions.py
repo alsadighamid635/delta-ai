@@ -273,7 +273,9 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
         def read_pty() -> None:
             try:
                 chunk = os.read(session.master_fd, 65536)
-            except (BlockingIOError, OSError):
+            except BlockingIOError:
+                return
+            except OSError:
                 chunk = b""
             if chunk:
                 session.append_output(chunk)
