@@ -109,7 +109,7 @@ class PersistentTerminalManager:
                     "LANG": os.environ.get("LANG", "C.UTF-8"),
                     "HISTFILE": str(self.home / ".delta_terminal_history"),
                     "HISTCONTROL": "ignoredups:erasedups",
-                    "PS1": "\\u@delta-ai:\\w\\$ ",
+                    "PS1": "\\[\\e]777;delta-ai-status:$?\\a\\]\\u@delta-ai:\\w\\$ ",
                 }
                 process = subprocess.Popen(
                     ["/bin/bash", "--noprofile", "--norc", "-i"],
