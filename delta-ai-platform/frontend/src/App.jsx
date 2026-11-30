@@ -20,6 +20,17 @@ const TEXT = {
     knowledgeDesc:"ابحث في المواد الأمنية المخزنة محلياً على جهازك.", modelNote:"محرك اللغة المحلي قيد التطوير",
     footer:"Delta AI · مستقل ومحلي أولاً", install:"تثبيت التطبيق", menu:"القائمة", close:"إغلاق",
     newChat:"محادثة جديدة", thinking:"أبحث في قاعدة المعرفة المحلية...", sources:"المراجع المحلية",
+    commandProposalTitle:"الأمر المقترح من النموذج",
+    commandProposalHint:"لن يتم تنفيذ هذا الأمر إلا بعد موافقتك الصريحة.",
+    commandApprove:"موافقة وتنفيذ",
+    commandReject:"رفض الأمر",
+    commandApproved:"تمت الموافقة وإرسال الأمر إلى الطرفية. ستظهر المخرجات في شاشة الطرفية.",
+    commandRejected:"تم رفض الاقتراح ولم يُنفذ الأمر.",
+    commandTerminalConnecting:"الطرفية غير جاهزة بعد. افتح تبويب الطرفية وانتظر اكتمال الاتصال.",
+    commandPending:"بانتظار موافقتك",
+    commandApproving:"جارٍ إرسال الأمر إلى الطرفية...",
+    commandFailed:"تعذر تنفيذ الموافقة. يمكنك المحاولة مجدداً.",
+    commandTerminalReady:"الطرفية متصلة وجاهزة.",
     assistant:"Delta AI", you:"أنت", error:"تعذر الاتصال بالنواة المحلية. تأكد من تشغيل خدمة Delta AI.",
     security:"الأمن السيبراني", private:"بياناتك تبقى على جهازك", version:"الإصدار الأول",
     online:"واجهة التطبيق جاهزة", offline:"أنت غير متصل. البحث يحتاج إلى النواة المحلية.",
@@ -40,6 +51,17 @@ const TEXT = {
     knowledgeDesc:"Search cybersecurity material stored locally on your device.", modelNote:"The local language engine is under development",
     footer:"Delta AI · Independent and local-first", install:"Install app", menu:"Menu", close:"Close",
     newChat:"New chat", thinking:"Searching local knowledge...", sources:"Local references",
+    commandProposalTitle:"Model command proposal",
+    commandProposalHint:"This command will not run until you explicitly approve it.",
+    commandApprove:"Approve and run",
+    commandReject:"Reject command",
+    commandApproved:"Approved. The command was sent to the terminal; its output is visible in the terminal panel.",
+    commandRejected:"The proposal was rejected. Nothing was executed.",
+    commandTerminalConnecting:"The terminal is not ready. Open the terminal tab and wait for it to connect.",
+    commandPending:"Awaiting your approval",
+    commandApproving:"Sending command to terminal...",
+    commandFailed:"Approval failed. You can try again.",
+    commandTerminalReady:"Terminal connected and ready.",
     assistant:"Delta AI", you:"You", error:"Could not connect to the local core. Make sure the Delta AI service is running.",
     security:"Cybersecurity", private:"Your data stays on this device", version:"First release",
     online:"Application shell is ready", offline:"You are offline. Search needs the local core.",
@@ -62,12 +84,28 @@ function Brand({ compact = false }) {
 }
 function Dot({ ok }) { return <span className={ok ? "status-dot is-ok" : "status-dot"}/>; }
 
-function Message({ item, t, lang }) {
+function Message({ item, t, lang, onApprove, onReject, terminalReady }) {
+  const proposal = item.commandProposal;
+  const status = proposal?.status || "pending";
   return <article className={"message-row " + (item.role === "user" ? "message-user" : "message-assistant")}>
     <div className="message-avatar">{item.role === "user" ? "U" : <Shield size={17}/>}</div>
     <div className="message-content">
       <div className="message-meta"><strong>{item.role === "user" ? t.you : t.assistant}</strong><span>{new Date(item.time).toLocaleTimeString(lang, {hour:"2-digit",minute:"2-digit"})}</span></div>
       <div className="message-text">{item.text}</div>
+      {proposal && <section className={"command-proposal command-proposal-" + status} aria-label={t.commandProposalTitle}>
+        <div className="command-proposal-heading"><strong>{t.commandProposalTitle}</strong><span>{Math.round(proposal.confidence * 100)}%</span></div>
+        <p>{proposal.description}</p>
+        <pre dir="ltr"><code>{proposal.command}</code></pre>
+        <div className="command-proposal-hint">{t.commandProposalHint}</div>
+        {status === "pending" && <div className="command-proposal-actions">
+          <button type="button" onClick={() => onApprove(proposal.id)} disabled={!terminalReady}>{terminalReady ? t.commandApprove : t.terminalWaiting}</button>
+          <button type="button" className="command-reject-button" onClick={() => onReject(proposal.id)}>{t.commandReject}</button>
+        </div>}
+        {status === "approving" && <div className="command-proposal-status">{t.commandApproving}</div>}
+        {status === "approved" && <div className="command-proposal-status">{t.commandApproved}</div>}
+        {status === "rejected" && <div className="command-proposal-status">{t.commandRejected}</div>}
+        {status === "failed" && <div className="command-proposal-status command-proposal-error">{t.commandFailed}</div>}
+      </section>}
       {item.sources && item.sources.length > 0 && <div className="source-list">
         <div className="source-heading"><BookOpen size={14}/>{t.sources}</div>
         {item.sources.map((source) => <div className="source-card" key={source.id}>
@@ -88,6 +126,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState(null);
+  const [terminalSession, setTerminalSession] = useState(null);
   const inputRef = useRef(null);
   const endRef = useRef(null);
   const t = TEXT[lang] || TEXT.ar;
@@ -149,11 +188,69 @@ export default function App() {
       if (!response.ok) throw new Error("chat");
       const data = await response.json();
       setMessages((items) => [...items,{
-        role:"assistant",text:data.reply,sources:data.sources || [],time:Date.now()
+        role:"assistant",text:data.reply,sources:data.sources || [],commandProposal:data.command_proposal ? {...data.command_proposal,status:"pending"} : null,time:Date.now()
       }]);
     } catch {
       setError(t.error);
     } finally { setBusy(false); }
+  }
+
+  function handleTerminalSessionChange(connection) {
+    setTerminalSession(connection);
+  }
+
+  function updateProposalStatus(proposalId, status) {
+    setMessages((items) => items.map((item) => item.commandProposal?.id === proposalId
+      ? {...item, commandProposal:{...item.commandProposal,status}}
+      : item));
+  }
+
+  async function approveCommand(proposalId) {
+    if (!terminalSession?.connected || !terminalSession?.token || !terminalSession?.sessionId) {
+      setError(t.commandTerminalConnecting);
+      setPage("terminal");
+      return;
+    }
+    setError("");
+    updateProposalStatus(proposalId, "approving");
+    try {
+      const response = await fetch("/api/v1/agent/approve", {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "X-Delta-Client":"delta-ai-ui",
+          Authorization:"Bearer " + terminalSession.token
+        },
+        body:JSON.stringify({proposal_id:proposalId,session_id:terminalSession.sessionId})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || t.commandFailed);
+      setMessages((items) => [...items.map((item) => item.commandProposal?.id === proposalId
+        ? {...item, commandProposal:{...item.commandProposal,status:"approved"}}
+        : item), {role:"assistant",text:t.commandApproved + "\\n" + data.command,time:Date.now()}]);
+      setPage("terminal");
+    } catch (err) {
+      updateProposalStatus(proposalId, "failed");
+      setError(err.message || t.commandFailed);
+    }
+  }
+
+  async function rejectCommand(proposalId) {
+    updateProposalStatus(proposalId, "rejected");
+    if (!terminalSession?.token) return;
+    try {
+      await fetch("/api/v1/agent/reject", {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "X-Delta-Client":"delta-ai-ui",
+          Authorization:"Bearer " + terminalSession.token
+        },
+        body:JSON.stringify({proposal_id:proposalId})
+      });
+    } catch {
+      // Rejection remains local in the UI; server-side proposals expire automatically.
+    }
   }
 
   function searchKnowledge(value) {
@@ -202,7 +299,7 @@ export default function App() {
 
           </div> : <div className="conversation-view">
             <div className="conversation-header"><div><span className="eyebrow">{t.security}</span><h1>{t.chat}</h1></div><button className="subtle-button" onClick={startNewChat}><Plus size={15}/>{t.newChat}</button></div>
-            {messages.map((item,index) => <Message key={index} item={item} t={t} lang={lang}/>)}
+            {messages.map((item,index) => <Message key={index} item={item} t={t} lang={lang} onApprove={approveCommand} onReject={rejectCommand} terminalReady={Boolean(terminalSession?.connected)}/>)}
             {busy && <div className="typing-row"><span/><span/><span/>{t.thinking}</div>}
             {error && <div className="error-banner" role="alert">{error}</div>}
             <div ref={endRef}/>
@@ -230,7 +327,10 @@ export default function App() {
             <h2>{t.results}</h2>{item.sources.map((source) => <article className="knowledge-result" key={source.id}><div><BookOpen size={16}/><strong>{source.title}</strong></div><p>{source.content}</p><small>{source.source || t.source}</small></article>)}
           </div>)}
           {messages.length > 0 && messages[messages.length-1].role === "assistant" && (!messages[messages.length-1].sources || !messages[messages.length-1].sources.length) && <div className="knowledge-note">{t.noResults}</div>}
-        </div> : <div className="terminal-page"><TerminalPanel t={t}/></div>}
+        </div> : null}
+        <div className="terminal-page terminal-runtime" hidden={page !== "terminal"}>
+          <TerminalPanel t={t} onSessionChange={handleTerminalSessionChange}/>
+        </div>
       </section>
     </main>
   </div>;
