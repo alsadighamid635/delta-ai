@@ -1,62 +1,21 @@
 #!/usr/bin/env bash
-# One-command local launcher for Delta AI.
+# Local-first Delta AI CLI launcher. Safe fast-forward only; no local edits are overwritten.
 set -Eeuo pipefail
-
-ROOT="${DELTA_AI_ROOT:-/root/delta-ai}"
-BACKEND="$ROOT/delta-ai-platform/backend"
-FRONTEND="$ROOT/delta-ai-platform/frontend"
-DIST="$FRONTEND/dist"
-HEALTH_URL="http://127.0.0.1:8765/api/v1/health"
-
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+ROOT="${DELTA_AI_ROOT:-$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)}"
+PACKAGE="$ROOT/delta-ai-cli"
 fail() { printf 'Delta AI: %s\n' "$*" >&2; exit 1; }
-info() { printf '\n[Delta AI] %s\n' "$*"; }
-
-[[ -d "$ROOT/.git" ]] || fail "Project not found at $ROOT. Set DELTA_AI_ROOT to the project directory."
-[[ -x "$BACKEND/.venv/bin/python" ]] || fail "Backend environment is missing: $BACKEND/.venv/bin/python"
-command -v curl >/dev/null 2>&1 || fail "curl is required. Install it once in Ubuntu."
-command -v git >/dev/null 2>&1 || fail "git is required. Install it once in Ubuntu."
-
-# Do not pull files underneath a running application process.
-if curl -fsS --max-time 2 "$HEALTH_URL" >/dev/null 2>&1; then
-  info "Already running at http://127.0.0.1:8765"
-  info "Open that address in your browser. Stop the running server with Ctrl+C in its original terminal."
-  exit 0
+[[ -d "$ROOT/.git" ]] || fail "Git checkout not found at $ROOT. Set DELTA_AI_ROOT to the project directory."
+[[ -d "$PACKAGE/delta_ai_cli" ]] || fail "CLI package is missing: $PACKAGE/delta_ai_cli"
+command -v python3 >/dev/null 2>&1 || command -v python >/dev/null 2>&1 || fail "Python 3 is required."
+if [[ "${DELTA_AI_SKIP_UPDATE:-0}" != "1" && "${DELTA_AI_LAUNCHER_REFRESHED:-0}" != "1" ]]; then
+  command -v git >/dev/null 2>&1 || fail "Git is required for update checks. For offline startup: DELTA_AI_SKIP_UPDATE=1 delta-ai"
+  [[ -z "$(git -C "$ROOT" status --porcelain)" ]] || fail "Local Git changes found. Nothing was overwritten. Review or save them before updating."
+  printf '\n[Delta AI] Checking the latest main version...\n'
+  git -C "$ROOT" pull --ff-only origin main || fail "Update failed. No reset or force operation was attempted. For offline startup: DELTA_AI_SKIP_UPDATE=1 delta-ai"
+  export DELTA_AI_LAUNCHER_REFRESHED=1
+  exec "$ROOT/scripts/delta-ai" "$@"
 fi
-
-if [[ "${DELTA_AI_SKIP_UPDATE:-0}" != "1" ]]; then
-  if [[ -n "$(git -C "$ROOT" status --porcelain)" ]]; then
-    fail "Local Git changes were found. Nothing was overwritten. Review or save them, then run delta-ai again."
-  fi
-  info "Checking GitHub main for updates..."
-  git -C "$ROOT" pull --ff-only origin main || fail "Could not update from GitHub. Check the connection and try again. For offline startup, use: DELTA_AI_SKIP_UPDATE=1 delta-ai"
-else
-  info "Offline mode: skipping the GitHub update check."
-fi
-
-[[ -d "$FRONTEND/node_modules" ]] || fail "Frontend dependencies are missing. Complete the one-time frontend setup first."
-[[ -x "$FRONTEND/node_modules/.bin/vite" ]] || fail "Vite is missing from frontend/node_modules. Install frontend dependencies once."
-
-need_build=0
-if [[ ! -f "$DIST/index.html" ]]; then
-  need_build=1
-else
-  for watched in "$FRONTEND/package.json" "$FRONTEND/vite.config.js"; do
-    if [[ "$watched" -nt "$DIST/index.html" ]]; then need_build=1; fi
-  done
-  if [[ -d "$FRONTEND/src" ]] && [[ -n "$(find "$FRONTEND/src" -type f -newer "$DIST/index.html" -print -quit)" ]]; then
-    need_build=1
-  fi
-fi
-
-if [[ "$need_build" == "1" ]]; then
-  info "Building the web interface..."
-  (cd "$FRONTEND" && npm run build) || fail "Frontend build failed. Review the build output above."
-else
-  info "Web interface is already up to date."
-fi
-
-info "Starting Delta AI at http://127.0.0.1:8765"
-info "Keep this terminal open. Press Ctrl+C to stop Delta AI."
-cd "$BACKEND"
-export PYTHONPATH="$BACKEND${PYTHONPATH:+:$PYTHONPATH}"
-exec "$BACKEND/.venv/bin/python" -m delta_platform
+PYTHON="$(command -v python3 || command -v python)"
+export PYTHONPATH="$PACKAGE${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON" -m delta_ai_cli "$@"
