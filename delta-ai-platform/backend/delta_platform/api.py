@@ -8,10 +8,12 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .settings import settings
 from .store import KnowledgeStore
+from .intent_model import CommandIntentModel
 from .terminal import router as terminal_router
 from .terminal_sessions import router as terminal_sessions_router, terminal_sessions
 
 knowledge_store = KnowledgeStore(settings.database_path)
+command_intent_model = CommandIntentModel.from_file()
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SEED_FILE = Path(__file__).resolve().parent.parent / "knowledge" / "seed.json"
 
@@ -43,13 +45,31 @@ class SearchRequest(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=2, max_length=2000)
 
+class IntentRequest(BaseModel):
+    text: str = Field(min_length=2, max_length=500)
+
 @app.get("/api/v1/health")
 def health():
     return {"status": "ok", "application": "Delta AI", "version": __version__,
         "mode": "local-first", "storage": "sqlite",
         "knowledge_search": knowledge_store.search_engine,
         "knowledge_documents": knowledge_store.count_documents(),
-        "language_engine": "not-configured"}
+        "language_engine": "not-configured",
+        "command_model": "multinomial-naive-bayes-v0.1"}
+
+
+@app.get("/api/v1/agent/model")
+def command_model_info():
+    return command_intent_model.model_info()
+
+@app.post("/api/v1/agent/interpret")
+def interpret_command(request: IntentRequest):
+    """Classify a natural-language request and propose a fixed command only.
+
+    This endpoint never executes commands. Execution requires a separate,
+    explicit approval workflow that will be added in a later milestone.
+    """
+    return command_intent_model.classify(request.text)
 
 @app.post("/api/v1/knowledge/search")
 def search_knowledge(request: SearchRequest):
