@@ -23,7 +23,7 @@ Acceptance: CLI starts on supported Python, reports version and environment, per
 - [x] Add SQLite schema migrations with version tracking and a structured local knowledge schema.
 - [x] Add consistent SQLite backup and non-destructive restore to a new file; refuse overwrites.
 - [x] Add local knowledge add/list/search/show/delete commands with parameterized SQL and confirmed deletion.
-- [ ] Validate the expanded knowledge tests on native Termux and Ubuntu PRoot.\n- [x] Add local knowledge add/list/search/show/delete commands with parameterized SQL and confirmed deletion.\n- [ ] Validate the expanded knowledge tests on native Termux and Ubuntu PRoot.
+- [ ] Validate the expanded knowledge tests on native Termux and Ubuntu PRoot.
 
 ## v0.3 — USB / OTG discovery
 
