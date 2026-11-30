@@ -82,7 +82,7 @@ function TerminalPanel({ t }) {
       }
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || t.terminalError);
+    if (!response.ok) throw new Error(data.detail || (t.terminalError + " (HTTP " + response.status + ")"));
     return data;
   }
 
@@ -106,7 +106,7 @@ function TerminalPanel({ t }) {
       headers: {"X-Delta-Client": "delta-ai-ui"}
     }).then(async (response) => {
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.detail || t.terminalError);
+      if (!response.ok) throw new Error(data.detail || (t.terminalError + " (HTTP " + response.status + ")"));
       if (active) { setToken(data.token); setConnectionError(""); }
     }).catch((err) => {
       if (active) setConnectionError(err.message || t.terminalError);
