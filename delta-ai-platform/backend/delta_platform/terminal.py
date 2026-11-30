@@ -303,8 +303,6 @@ def execute_command(_: None = Depends(_require_token)):
         status_code=410,
         detail="Direct command execution is disabled. Use the chat proposal and explicit approval flow.",
     )
-    except RuntimeError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.post("/stop")
