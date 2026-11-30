@@ -75,8 +75,9 @@ def command_model_info():
 def interpret_command(request: IntentRequest):
     """Classify a natural-language request and propose a fixed command only.
 
-    This endpoint never executes commands. Execution requires a separate,
-    explicit approval workflow that will be added in a later milestone.
+    This endpoint only classifies text. The chat route creates a one-time
+    proposal, and the approval endpoint writes a fixed catalogue command to
+    an attached PTY only after explicit user approval.
     """
     return command_intent_model.classify(request.text)
 
