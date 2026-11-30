@@ -7,11 +7,16 @@ from delta_ai_cli.diagnostics import collect
 from delta_ai_cli.platform_info import detect_environment
 from delta_ai_cli.storage import (
     SCHEMA_VERSION,
+    add_knowledge_item,
     backup_database,
     connect,
     data_dir,
+    delete_knowledge_item,
     event_count,
+    get_knowledge_item,
+    list_knowledge_items,
     restore_database,
+    search_knowledge_items,
 )
 
 
