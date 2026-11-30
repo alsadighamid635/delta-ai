@@ -2,6 +2,7 @@ import json
 
 from delta_ai_cli import __version__
 from delta_ai_cli.app import dispatch, main
+from delta_ai_cli.diagnostics import collect
 from delta_ai_cli.platform_info import detect_environment
 from delta_ai_cli.storage import data_dir, event_count
 
@@ -36,11 +37,41 @@ def test_one_shot_json_doctor(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path))
     assert main(["--doctor", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
-    assert "machine" in data
-    assert "available_tools" in data
+    assert data["schema_version"] == 1
+    assert data["capabilities"]["platform_detection"] == "available"
+    assert data["capabilities"]["external_tool_execution"] == "disabled"
+    assert data["capabilities"]["usb_access"] == "not_tested"
     assert data["environment"]["usb_access"] == "not_tested"
     assert "does not imply Android host privileges" in data["environment"]["uid_scope"]
     assert event_count() == 1
+
+
+def test_diagnostics_export_creates_new_json_file(monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("DELTA_AI_DATA_DIR", str(tmp_path / "state"))
+    destination = tmp_path / "report.json"
+    assert main(["--doctor", "--export-diagnostics", str(destination)]) == 0
+    report = json.loads(destination.read_text(encoding="utf-8"))
+    assert report["schema_version"] == 1
+    assert report["capabilities"]["usb_access"] == "not_tested"
+    assert "Diagnostics exported:" in capsys.readouterr().out
+    assert event_count() == 1
+
+
+def test_diagnostics_export_refuses_to_overwrite(tmp_path, capsys):
+    destination = tmp_path / "existing.json"
+    destination.write_text("keep this", encoding="utf-8")
+    assert main(["--doctor", "--export-diagnostics", str(destination)]) == 1
+    assert destination.read_text(encoding="utf-8") == "keep this"
+    assert "Could not export diagnostics" in capsys.readouterr().err
+
+
+def test_export_requires_doctor():
+    try:
+        main(["--export-diagnostics", "report.json"])
+    except SystemExit as error:
+        assert error.code == 2
+    else:
+        raise AssertionError("expected argparse to reject export without --doctor")
 
 
 def test_detects_ubuntu_proot_even_with_inherited_termux_prefix():
