@@ -27,7 +27,7 @@ const TEXT = {
     docs:"مادة", empty:"لا توجد نتائج لعرضها", 
   },
   en: {
-    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection", terminalConnected:"Local terminal bridge connected", terminalCommandLabel:"Ubuntu command", terminalCommandPlaceholder:"Enter a Ubuntu command and press Enter to run...", terminalPropose:"Run command", terminalApprove:"Approve and execute", terminalReject:"Reject", terminalPending:"Awaiting your approval", terminalRunning:"Running", terminalCompleted:"Execution completed", terminalFailed:"Execution failed", terminalRejected:"Command rejected", terminalTimedOut:"Execution timed out", terminalStop:"Stop", terminalOutput:"Real command output", terminalPlannerNote:"The language engine is not configured yet; enter a Ubuntu shell command. Press Enter to run or Shift + Enter for a new line.", terminalNoOutput:"No output yet", terminalError:"Could not connect to the local terminal bridge.",
+    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection", terminalConnected:"Local terminal bridge connected", terminalCommandLabel:"Ubuntu command", terminalCommandPlaceholder:"Enter a Ubuntu command and press Enter to run...", terminalPropose:"Run command", terminalApprove:"Run", terminalReject:"Reject", terminalPending:"Queued to run", terminalRunning:"Running", terminalCompleted:"Execution completed", terminalFailed:"Execution failed", terminalRejected:"Command rejected", terminalTimedOut:"Execution timed out", terminalStop:"Stop", terminalOutput:"Real command output", terminalPlannerNote:"The language engine is not configured yet; enter a Ubuntu shell command. Press Enter to run or Shift + Enter for a new line.", terminalNoOutput:"No output yet", terminalError:"Could not connect to the local terminal bridge.",
     title:"Welcome to Delta AI", subtitle:"Your local workspace for cybersecurity knowledge and analysis.",
     ask:"What would you like to explore today?", placeholder:"Ask a cybersecurity question...", send:"Send",
     suggestions:["What is SQL injection and how do I prevent it?","Explain the CIA triad","How do I use Nmap within an authorized scope?","What is the safest way to store passwords?"],
@@ -124,17 +124,8 @@ function TerminalPanel({ t }) {
     if (!command.trim() || busy || !connected) return;
     setBusy(true); setError("");
     try {
-      await api("/proposals", {method: "POST", body: JSON.stringify({command})});
+      await api("/execute", {method: "POST", body: JSON.stringify({command})});
       setCommand("");
-      await refresh();
-    } catch (err) { setError(err.message || t.terminalError); }
-    finally { setBusy(false); }
-  }
-
-  async function decide(id, action) {
-    setBusy(true); setError("");
-    try {
-      await api("/proposals/" + id + "/" + action, {method: "POST"});
       await refresh();
     } catch (err) { setError(err.message || t.terminalError); }
     finally { setBusy(false); }
