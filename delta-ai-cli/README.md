@@ -51,4 +51,4 @@ Interactive database commands:
 - `db backup "PATH"` — create a consistent SQLite backup using SQLite's backup API.
 - `db restore "BACKUP_PATH" "NEW_DATABASE_PATH"` — validate and restore into a new file.
 
-Backup and restore refuse to overwrite existing paths. Restore never replaces the active database; it creates a separate database file for inspection and deliberate use. The destination directory must already exist. Keep backups in a private location because they may contain local audit and knowledge data.
+Backup and restore refuse to overwrite existing paths. Restore never replaces the active database; it creates a separate database file for inspection and deliberate use. The destination directory must already exist. The data directory is restricted to owner-only access where supported (0700), and database/backup files are created owner-readable and writable only (0600). Keep backups in a private location because they may contain local audit and knowledge data.
