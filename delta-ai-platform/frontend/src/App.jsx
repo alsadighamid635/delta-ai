@@ -127,6 +127,8 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [installEvent, setInstallEvent] = useState(null);
   const [terminalSession, setTerminalSession] = useState(null);
+  const [activeExecution, setActiveExecution] = useState(null);
+  const [lastTaskReport, setLastTaskReport] = useState(null);
   const inputRef = useRef(null);
   const endRef = useRef(null);
   const t = TEXT[lang] || TEXT.ar;
@@ -199,6 +201,11 @@ export default function App() {
     setTerminalSession(connection);
   }
 
+  function handleTaskComplete(report) {
+    setLastTaskReport(report);
+    setActiveExecution(null);
+  }
+
   function updateProposalStatus(proposalId, status) {
     setMessages((items) => items.map((item) => item.commandProposal?.id === proposalId
       ? {...item, commandProposal:{...item.commandProposal,status}}
@@ -213,6 +220,11 @@ export default function App() {
     }
     setError("");
     updateProposalStatus(proposalId, "approving");
+    const selectedProposal = messages.find((item) => item.commandProposal?.id === proposalId)?.commandProposal;
+    if (selectedProposal) {
+      setLastTaskReport(null);
+      setActiveExecution({id:proposalId,command:selectedProposal.command,intent:selectedProposal.intent,description:selectedProposal.description});
+    }
     try {
       const response = await fetch("/api/v1/agent/approve", {
         method:"POST",
@@ -230,6 +242,7 @@ export default function App() {
         : item), {role:"assistant",text:t.commandApproved + "\n" + data.command,time:Date.now()}]);
       setPage("terminal");
     } catch (err) {
+      setActiveExecution(null);
       updateProposalStatus(proposalId, "failed");
       setError(err.message || t.commandFailed);
     }
@@ -329,7 +342,7 @@ export default function App() {
           {messages.length > 0 && messages[messages.length-1].role === "assistant" && (!messages[messages.length-1].sources || !messages[messages.length-1].sources.length) && <div className="knowledge-note">{t.noResults}</div>}
         </div> : null}
         <div className="terminal-page terminal-runtime" hidden={page !== "terminal"}>
-          <TerminalPanel t={t} onSessionChange={handleTerminalSessionChange}/>
+          <TerminalPanel t={t} lang={lang} onSessionChange={handleTerminalSessionChange} executionTask={activeExecution} onTaskComplete={handleTaskComplete} taskReport={lastTaskReport}/>
         </div>
       </section>
     </main>
