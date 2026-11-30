@@ -1,5 +1,7 @@
 # Delta AI CLI v0.1.0 foundation / v0.2 development
 
+The interactive CLI, prompts, command names, and documentation are English-only for consistent display in Termux and Ubuntu.
+
 Delta AI is a local-first CLI built with the Python standard library and SQLite. It does not require API keys, hosted services, model weights, or network access at runtime.
 
 ## Run from a checkout
