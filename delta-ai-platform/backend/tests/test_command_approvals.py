@@ -70,7 +70,7 @@ class ChatCommandRoutingTests(unittest.TestCase):
             api.terminal_sessions, "write"
         ) as write:
             result = approve_command(payload)
-            write.assert_called_once_with(session, "ls -la\\n")
+            write.assert_called_once_with(session, "ls -la\n")
             self.assertTrue(result["accepted"])
             self.assertEqual(result["command"], "ls -la")
             with self.assertRaises(HTTPException) as caught:
