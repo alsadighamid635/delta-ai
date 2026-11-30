@@ -2,48 +2,39 @@
 
 ## Product identity
 
-Delta AI is an independent, modular AI system whose first product focuses on cybersecurity knowledge, defensive security analysis, and safe local computer assistance.
+Delta AI is an independent, modular, local-first system focused on Android device diagnostics and repair guidance, defensive cybersecurity assessment, and safe local computer assistance. The primary interface is a CLI for Ubuntu and Termux. An optional local graphical client may be added later; it must reuse the same core and must not be required for operation.
 
-The project is intended to be understandable and maintainable by its owner. Core functionality must not depend on a paid AI API, hosted vector database, or externally hosted model. The system should run locally first and grow through replaceable modules.
+## Core principles
 
-## Supported devices
+- No paid AI API, hosted vector database, hosted model, or mandatory cloud runtime.
+- Local ownership of application state, diagnostic results, knowledge, and reports.
+- Internet access is optional at runtime; it is used for updates and downloading selected open-source tools.
+- No pretrained model weights are silently included. Language-model research will be a separate, measured local track.
+- Portable modules with explicit platform capability detection.
+- Every state-changing operation requires the user's explicit approval.
+- Data preservation by default; destructive operations are never automatic.
+- Security tests must be authorized and limited to a declared scope.
 
-The first user interface is a responsive Progressive Web App (PWA):
-- Mobile phones and tablets through modern mobile browsers.
-- Laptops and desktop computers through modern desktop browsers.
-- Installable where the browser and operating system support PWA installation.
+## Product domains
 
-The PWA is the shared interface, not the execution environment. A local backend owns data and business logic. Later, native Android and desktop shells may reuse the same API.
+### Android support
 
-## First release goals
+Identify connected devices where the operating system and connection mode expose reliable information; diagnose ADB/Fastboot and common connectivity or software issues; build repair guidance from verified, model-specific sources. Support is capability-based, not a promise to support every OEM or chipset.
 
-1. A reliable application shell with Arabic and English UI support.
-2. A local backend that starts without cloud credentials.
-3. Local SQLite persistence and full-text knowledge search.
-4. A cybersecurity knowledge workspace with transparent source references.
-5. A chat workflow that clearly distinguishes retrieved knowledge, deterministic help, and future model-generated answers.
-6. Safe diagnostics and an extensible tool interface.
-7. A documented, testable foundation for the Delta Terminal Bridge.
+FRP support is limited to status diagnosis and official account/device-owner recovery. No bypass or anti-theft circumvention is provided. Bootloader unlock, flashing, reset, and data-erasing actions require dedicated warnings and separate approval.
 
-## Non-goals for the first release
+### Cybersecurity
 
-- Do not claim that a trained language model already exists.
-- Do not download or bundle third-party pretrained model weights.
-- Do not require Groq, Qdrant Cloud, PostgreSQL hosting, or a paid API.
-- Do not allow unrestricted shell execution from chat.
-- Do not expose a local device bridge to the public internet.
-- Do not automatically scrape arbitrary websites or execute instructions found in retrieved content.
+Provide authorized asset discovery, service/version inventory, configuration review, vulnerability evidence, severity rationale, and remediation guidance. Findings must distinguish confirmed vulnerabilities from version hints or unverified indicators.
 
-## Product principles
+### Local execution
 
-- Local-first: private data and application state remain on the user's device by default.
-- Offline-capable core: essential UI, database, knowledge lookup, and diagnostics work without internet after installation.
-- Modular boundaries: UI, API, domain services, storage, language engine, and device integrations are separate.
-- Explicit capability claims: retrieval, rules, and model inference are labelled honestly.
-- Security by default: least privilege, bounded operations, explicit consent for changes, and auditable activity.
-- Portable: avoid assumptions about one CPU architecture, operating system, browser, or hosting provider.
-- Data ownership: export and backup formats must be documented; migrations must preserve existing user data.
+A future execution bridge will use explicit adapters, bounded argument lists, timeouts, output limits, cancellation, audit records, and approval before each command. v0.1 does not execute operating-system commands.
 
-## Release definition
+## Supported environments
 
-A release is not considered complete merely because it starts. It needs automated tests, documented setup, a clear limitations section, and a reproducible smoke-test procedure on at least one desktop browser and one mobile browser.
+Initial development targets Ubuntu 24.04 ARMHF under PRoot and native Termux on Android ARM. Compatibility claims require tests on each environment. Termux, Android USB host, and Ubuntu PRoot are separate permission and device-access contexts; PRoot does not grant USB access automatically.
+
+## Release policy
+
+Every release must include automated tests, installation/update instructions for Ubuntu and Termux, limitations, and reproducible smoke tests. Existing legacy applications and user databases remain preserved until a verified migration plan exists.
