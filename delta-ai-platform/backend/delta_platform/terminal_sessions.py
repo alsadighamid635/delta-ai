@@ -270,8 +270,11 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
 
         loop = asyncio.get_running_loop()
         stopped = asyncio.Event()
+        output_queue: asyncio.Queue[bytes | None] = asyncio.Queue(maxsize=16)
+        reader_paused = False
 
         def read_pty() -> None:
+            nonlocal reader_paused
             try:
                 chunk = os.read(session.master_fd, 65536)
             except BlockingIOError:
@@ -280,14 +283,36 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
                 chunk = b""
             if chunk:
                 session.append_output(chunk)
-                asyncio.create_task(websocket.send_text(chunk.decode("utf-8", errors="replace")))
+                output_queue.put_nowait(chunk)
+                if output_queue.full():
+                    loop.remove_reader(session.master_fd)
+                    reader_paused = True
             else:
                 # PTY masters commonly report EIO when the slave closes.
                 loop.remove_reader(session.master_fd)
-                asyncio.create_task(websocket.send_json({"type": "exit", "exit_code": session.process.poll()}))
-                stopped.set()
+                output_queue.put_nowait(None)
+
+        async def stream_output() -> None:
+            nonlocal reader_paused
+            while True:
+                chunk = await output_queue.get()
+                try:
+                    if chunk is None:
+                        await websocket.send_json({
+                            "type": "exit",
+                            "exit_code": session.process.poll(),
+                        })
+                        stopped.set()
+                        return
+                    await websocket.send_text(chunk.decode("utf-8", errors="replace"))
+                finally:
+                    output_queue.task_done()
+                if reader_paused and not output_queue.full() and session.process.poll() is None:
+                    loop.add_reader(session.master_fd, read_pty)
+                    reader_paused = False
 
         loop.add_reader(session.master_fd, read_pty)
+        output_task = asyncio.create_task(stream_output())
         try:
             while not stopped.is_set():
                 receive_task = asyncio.create_task(websocket.receive_text())
@@ -301,6 +326,9 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
                 if stopped_task in done and stopped_task.result():
                     break
                 message = receive_task.result()
+                if len(message) > 20000:
+                    await websocket.close(code=1009, reason="Terminal input message too large.")
+                    break
                 payload = json.loads(message)
                 if not isinstance(payload, dict):
                     continue
@@ -324,6 +352,8 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
             pass
         finally:
             loop.remove_reader(session.master_fd)
+            output_task.cancel()
+            await asyncio.gather(output_task, return_exceptions=True)
             with session.lock:
                 session.attached = False
     except (asyncio.TimeoutError, json.JSONDecodeError, RuntimeError):
