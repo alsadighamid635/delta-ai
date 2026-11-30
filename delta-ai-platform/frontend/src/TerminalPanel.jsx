@@ -3,7 +3,7 @@ import { Terminal as XTerm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 
-export default function TerminalPanel({ t }) {
+export default function TerminalPanel({ t, onSessionChange }) {
   const hostRef = useRef(null);
   const terminalRef = useRef(null);
   const socketRef = useRef(null);
@@ -12,6 +12,8 @@ export default function TerminalPanel({ t }) {
   const [connected, setConnected] = useState(false);
   const [starting, setStarting] = useState(true);
   const [error, setError] = useState("");
+  const sessionChangeRef = useRef(onSessionChange);
+  sessionChangeRef.current = onSessionChange;
 
   useEffect(() => {
     let disposed = false;
@@ -61,6 +63,7 @@ export default function TerminalPanel({ t }) {
             if (message.type === "ready") {
               reconnectCount = 0;
               setConnected(true);
+              sessionChangeRef.current?.({sessionId:sessionRef.current,token:tokenRef.current,connected:true});
               setStarting(false);
               setError("");
               fit?.fit();
@@ -88,6 +91,7 @@ export default function TerminalPanel({ t }) {
       };
 
       socket.onclose = () => {
+        sessionChangeRef.current?.({sessionId:sessionRef.current,token:tokenRef.current,connected:false});
         if (disposed) return;
         setConnected(false);
         if (reconnectCount >= 6) {
@@ -173,6 +177,7 @@ export default function TerminalPanel({ t }) {
 
     return () => {
       disposed = true;
+      sessionChangeRef.current?.({sessionId:sessionRef.current,token:tokenRef.current,connected:false});
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       resizeObserver?.disconnect();
       dataSubscription?.dispose();
