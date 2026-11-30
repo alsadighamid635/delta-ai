@@ -34,8 +34,9 @@ def detect_environment(
         any(key.startswith("PROOT_") for key in values)
         or "proot" in release.lower()
     )
-    termux_prefix = values.get("PREFIX", "").startswith(
-        "/data/data/com.termux/files/usr"
+    termux_root = "/data/data/com.termux/files/usr"
+    termux_prefix = values.get("PREFIX", "").startswith(termux_root) or any(
+        entry.startswith(termux_root) for entry in values.get("PATH", "").split(os.pathsep)
     )
     is_termux = bool(values.get("TERMUX_VERSION")) or termux_prefix
 
