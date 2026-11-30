@@ -157,3 +157,127 @@ def restore_database(source_path: str | Path, destination: str | Path) -> Path:
             target.unlink(missing_ok=True)
             raise
     return target
+
+
+
+def add_knowledge_item(title: str, content: str, item_type: str = "note") -> int:
+    """Add one local knowledge item and audit the change."""
+    clean_title = title.strip()
+    clean_content = content.strip()
+    clean_type = item_type.strip() or "note"
+    if not clean_title:
+        raise ValueError("Knowledge title must not be empty")
+    if not clean_content:
+        raise ValueError("Knowledge content must not be empty")
+    if len(clean_title) > 200:
+        raise ValueError("Knowledge title must be 200 characters or fewer")
+    if len(clean_content) > 100000:
+        raise ValueError("Knowledge content must be 100000 characters or fewer")
+    if len(clean_type) > 40:
+        raise ValueError("Knowledge type must be 40 characters or fewer")
+
+    with closing(connect()) as connection:
+        with connection:
+            cursor = connection.execute(
+                "INSERT INTO knowledge_items(title, content, item_type) VALUES (?, ?, ?)",
+                (clean_title, clean_content, clean_type),
+            )
+            item_id = int(cursor.lastrowid)
+            connection.execute(
+                "INSERT INTO audit_log(event, details) VALUES (?, ?)",
+                ("knowledge_add", "id={0}; type={1}".format(item_id, clean_type)),
+            )
+    return item_id
+
+
+def list_knowledge_items(limit: int = 20) -> list[dict]:
+    """Return the newest knowledge items, with a bounded result count."""
+    if not isinstance(limit, int) or limit < 1 or limit > 100:
+        raise ValueError("Knowledge list limit must be between 1 and 100")
+    with closing(connect()) as connection:
+        rows = connection.execute(
+            "SELECT id, title, item_type, created_at, updated_at "
+            "FROM knowledge_items ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [
+        {
+            "id": row[0],
+            "title": row[1],
+            "item_type": row[2],
+            "created_at": row[3],
+            "updated_at": row[4],
+        }
+        for row in rows
+    ]
+
+
+def get_knowledge_item(item_id: int) -> dict | None:
+    """Return one knowledge item by its numeric identifier."""
+    if not isinstance(item_id, int) or item_id < 1:
+        raise ValueError("Knowledge ID must be a positive integer")
+    with closing(connect()) as connection:
+        row = connection.execute(
+            "SELECT id, title, content, item_type, created_at, updated_at "
+            "FROM knowledge_items WHERE id = ?",
+            (item_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    return {
+        "id": row[0],
+        "title": row[1],
+        "content": row[2],
+        "item_type": row[3],
+        "created_at": row[4],
+        "updated_at": row[5],
+    }
+
+
+def search_knowledge_items(query: str, limit: int = 50) -> list[dict]:
+    """Search titles and content using literal, parameterized substring matching."""
+    term = query.strip()
+    if not term:
+        raise ValueError("Knowledge search query must not be empty")
+    if len(term) > 200:
+        raise ValueError("Knowledge search query must be 200 characters or fewer")
+    if not isinstance(limit, int) or limit < 1 or limit > 100:
+        raise ValueError("Knowledge search limit must be between 1 and 100")
+    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = "%" + escaped + "%"
+    with closing(connect()) as connection:
+        rows = connection.execute(
+            "SELECT id, title, item_type, created_at, updated_at "
+            "FROM knowledge_items "
+            "WHERE title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\' "
+            "ORDER BY id DESC LIMIT ?",
+            (pattern, pattern, limit),
+        ).fetchall()
+    return [
+        {
+            "id": row[0],
+            "title": row[1],
+            "item_type": row[2],
+            "created_at": row[3],
+            "updated_at": row[4],
+        }
+        for row in rows
+    ]
+
+
+def delete_knowledge_item(item_id: int) -> bool:
+    """Delete one item by ID and record the deletion in the audit log."""
+    if not isinstance(item_id, int) or item_id < 1:
+        raise ValueError("Knowledge ID must be a positive integer")
+    with closing(connect()) as connection:
+        with connection:
+            cursor = connection.execute(
+                "DELETE FROM knowledge_items WHERE id = ?", (item_id,)
+            )
+            deleted = cursor.rowcount == 1
+            if deleted:
+                connection.execute(
+                    "INSERT INTO audit_log(event, details) VALUES (?, ?)",
+                    ("knowledge_delete", "id={0}".format(item_id)),
+                )
+    return deleted
