@@ -7,7 +7,7 @@ import {
 
 const TEXT = {
   ar: {
-    nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً", terminal:"طرفية التنفيذ", terminalOffline:"جسر الطرفية غير متصل", terminalInfo:"لن يتم عرض أو تنفيذ أوامر تجريبية. ستظهر هنا أوامر Ubuntu ومخرجاتها الفعلية بعد ربط جسر Delta Terminal الآمن.", terminalWaiting:"بانتظار ربط الطرفية",
+    nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً", terminal:"طرفية التنفيذ", terminalOffline:"جسر الطرفية غير متصل", terminalInfo:"لن يتم عرض أو تنفيذ أوامر تجريبية. ستظهر هنا أوامر Ubuntu ومخرجاتها الفعلية بعد ربط جسر Delta Terminal الآمن.", terminalWaiting:"بانتظار ربط الطرفية", terminalConnected:"جسر الطرفية المحلي متصل", terminalCommandLabel:"الأمر المراد مراجعته", terminalCommandPlaceholder:"اكتب أمراً تريد تنفيذه داخل Ubuntu...", terminalPropose:"إعداد الأمر للموافقة", terminalApprove:"موافقة وتنفيذ", terminalReject:"رفض", terminalPending:"بانتظار موافقتك", terminalRunning:"قيد التنفيذ", terminalCompleted:"اكتمل التنفيذ", terminalFailed:"فشل التنفيذ", terminalRejected:"تم رفض الأمر", terminalTimedOut:"انتهت مهلة التنفيذ", terminalStop:"إيقاف", terminalOutput:"المخرجات الفعلية", terminalPlannerNote:"محرك اللغة غير مهيأ بعد؛ أدخل الأمر هنا لمراجعته قبل التنفيذ.", terminalNoOutput:"لا توجد مخرجات بعد", terminalError:"تعذر الاتصال بجسر الطرفية المحلي.",
     title:"مرحباً بك في Delta AI", subtitle:"مساحة عملك المحلية للمعرفة والتحليل الأمني.",
     ask:"ما الذي تريد استكشافه اليوم؟", placeholder:"اكتب سؤالك عن الأمن السيبراني...", send:"إرسال",
     suggestions:["ما هو حقن SQL وكيف أحمي تطبيقي؟","اشرح مثلث أمن المعلومات CIA","كيف أستخدم Nmap ضمن نطاق مصرح؟","ما أفضل طريقة لتخزين كلمات المرور؟"],
@@ -27,7 +27,7 @@ const TEXT = {
     docs:"مادة", empty:"لا توجد نتائج لعرضها", 
   },
   en: {
-    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection",
+    nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection", terminalConnected:"Local terminal bridge connected", terminalCommandLabel:"Command for review", terminalCommandPlaceholder:"Enter a command to run inside Ubuntu...", terminalPropose:"Prepare command for approval", terminalApprove:"Approve and execute", terminalReject:"Reject", terminalPending:"Awaiting your approval", terminalRunning:"Running", terminalCompleted:"Execution completed", terminalFailed:"Execution failed", terminalRejected:"Command rejected", terminalTimedOut:"Execution timed out", terminalStop:"Stop", terminalOutput:"Real command output", terminalPlannerNote:"The language engine is not configured yet; enter a command here to review it before execution.", terminalNoOutput:"No output yet", terminalError:"Could not connect to the local terminal bridge.",
     title:"Welcome to Delta AI", subtitle:"Your local workspace for cybersecurity knowledge and analysis.",
     ask:"What would you like to explore today?", placeholder:"Ask a cybersecurity question...", send:"Send",
     suggestions:["What is SQL injection and how do I prevent it?","Explain the CIA triad","How do I use Nmap within an authorized scope?","What is the safest way to store passwords?"],
@@ -62,16 +62,123 @@ function Brand({ compact = false }) {
 function Dot({ ok }) { return <span className={ok ? "status-dot is-ok" : "status-dot"}/>; }
 
 function TerminalPanel({ t }) {
+  const [token, setToken] = useState("");
+  const [items, setItems] = useState([]);
+  const [command, setCommand] = useState("");
+  const [connected, setConnected] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function api(path, options = {}) {
+    const response = await fetch("/api/v1/terminal" + path, {
+      ...options,
+      headers: {
+        "X-Delta-Client": "delta-ai-ui",
+        ...(token ? {Authorization: "Bearer " + token} : {}),
+        ...(options.body ? {"Content-Type": "application/json"} : {}),
+        ...(options.headers || {})
+      }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || t.terminalError);
+    return data;
+  }
+
+  async function refresh() {
+    if (!token) return;
+    try {
+      const data = await api("/state", {method: "POST"});
+      setItems(data.items || []);
+      setConnected(data.connected === true);
+      setError("");
+    } catch (err) {
+      setConnected(false);
+      setError(err.message || t.terminalError);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/terminal/bootstrap", {
+      method: "POST",
+      headers: {"X-Delta-Client": "delta-ai-ui"}
+    }).then(async (response) => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || t.terminalError);
+      if (active) setToken(data.token);
+    }).catch((err) => {
+      if (active) setError(err.message || t.terminalError);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!token) return undefined;
+    refresh();
+    const timer = window.setInterval(refresh, 900);
+    return () => window.clearInterval(timer);
+  }, [token]);
+
+  async function propose(event) {
+    event.preventDefault();
+    if (!command.trim() || busy || !connected) return;
+    setBusy(true); setError("");
+    try {
+      await api("/proposals", {method: "POST", body: JSON.stringify({command})});
+      setCommand("");
+      await refresh();
+    } catch (err) { setError(err.message || t.terminalError); }
+    finally { setBusy(false); }
+  }
+
+  async function decide(id, action) {
+    setBusy(true); setError("");
+    try {
+      await api("/proposals/" + id + "/" + action, {method: "POST"});
+      await refresh();
+    } catch (err) { setError(err.message || t.terminalError); }
+    finally { setBusy(false); }
+  }
+
+  async function stop() {
+    setBusy(true); setError("");
+    try { await api("/stop", {method: "POST"}); await refresh(); }
+    catch (err) { setError(err.message || t.terminalError); }
+    finally { setBusy(false); }
+  }
+
+  const recent = items.slice(-5).reverse();
+  const active = items.find((item) => ["starting", "running", "stopping"].includes(item.status));
+  const statusText = !connected ? t.terminalWaiting : active ? t.terminalRunning : t.terminalConnected;
+  const statusClass = !connected ? "offline" : active ? "running" : "online";
+
   return <section className="terminal-panel" aria-label={t.terminal}>
     <div className="terminal-panel-header">
       <div className="terminal-heading"><Terminal size={16}/><strong>{t.terminal}</strong></div>
-      <span className="terminal-connection"><i/>{t.terminalWaiting}</span>
+      <span className={"terminal-connection " + statusClass}><i/>{statusText}</span>
     </div>
-    <div className="terminal-screen" role="status" aria-live="polite">
-      <div className="terminal-line terminal-muted">DELTA TERMINAL BRIDGE</div>
-      <div className="terminal-line terminal-warning">{t.terminalOffline}</div>
-      <div className="terminal-line terminal-muted">{t.terminalInfo}</div>
-      <div className="terminal-prompt"><span>ubuntu</span>:<span>~</span>$ <b>_</b></div>
+    <div className="terminal-screen">
+      <div className="terminal-line terminal-muted">DELTA TERMINAL BRIDGE · LOCAL PTY</div>
+      <div className={"terminal-line " + (connected ? "terminal-success" : "terminal-warning")}>{connected ? t.terminalConnected : t.terminalWaiting}</div>
+      <div className="terminal-line terminal-muted">{t.terminalPlannerNote}</div>
+      {!connected && <div className="terminal-line terminal-warning">{error || t.terminalError}</div>}
+      {recent.map((item) => <div className="terminal-record" key={item.id}>
+        <div className="terminal-record-command"><span>ubuntu $</span> {item.command}</div>
+        <div className="terminal-record-status">{item.status === "pending_approval" ? t.terminalPending : ["running", "starting", "stopping"].includes(item.status) ? t.terminalRunning : item.status === "completed" ? t.terminalCompleted : item.status === "rejected" ? t.terminalRejected : item.status === "timed_out" ? t.terminalTimedOut : t.terminalFailed}</div>
+        {item.status === "pending_approval" && <div className="terminal-actions">
+          <button type="button" disabled={busy} onClick={() => decide(item.id, "approve")}>{t.terminalApprove}</button>
+          <button type="button" className="terminal-reject" disabled={busy} onClick={() => decide(item.id, "reject")}>{t.terminalReject}</button>
+        </div>}
+        {["running", "starting"].includes(item.status) && <button type="button" className="terminal-stop" disabled={busy} onClick={stop}>{t.terminalStop}</button>}
+        <div className="terminal-output-label">{t.terminalOutput}{item.exit_code !== null ? " · exit " + item.exit_code : ""}</div>
+        <pre className="terminal-output">{item.output || t.terminalNoOutput}</pre>
+      </div>)}
+      <form className="terminal-command-form" onSubmit={propose}>
+        <label htmlFor="delta-terminal-command">{t.terminalCommandLabel}</label>
+        <textarea id="delta-terminal-command" rows={2} value={command} onChange={(event) => setCommand(event.target.value)} placeholder={t.terminalCommandPlaceholder} disabled={!connected || busy}/>
+        <button type="submit" disabled={!connected || busy || !command.trim()}>{t.terminalPropose}</button>
+      </form>
+      {error && connected && <div className="terminal-error">{error}</div>}
     </div>
   </section>;
 }
