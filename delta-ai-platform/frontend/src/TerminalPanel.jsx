@@ -3,7 +3,7 @@ import { Terminal as XTerm } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 
-export default function TerminalPanel({ t, onSessionChange }) {
+export default function TerminalPanel({ t, lang = "ar", onSessionChange, executionTask, onTaskComplete, taskReport }) {
   const hostRef = useRef(null);
   const terminalRef = useRef(null);
   const socketRef = useRef(null);
@@ -13,7 +13,17 @@ export default function TerminalPanel({ t, onSessionChange }) {
   const [starting, setStarting] = useState(true);
   const [error, setError] = useState("");
   const sessionChangeRef = useRef(onSessionChange);
+  const executionTaskRef = useRef(executionTask);
+  const onTaskCompleteRef = useRef(onTaskComplete);
+  const outputCarryRef = useRef("");
+  const taskOutputRef = useRef("");
   sessionChangeRef.current = onSessionChange;
+  executionTaskRef.current = executionTask;
+  onTaskCompleteRef.current = onTaskComplete;
+
+  useEffect(() => {
+    if (executionTask?.id) taskOutputRef.current = "";
+  }, [executionTask?.id]);
 
   useEffect(() => {
     let disposed = false;
@@ -40,6 +50,41 @@ export default function TerminalPanel({ t, onSessionChange }) {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || (t.terminalError + " (HTTP " + response.status + ")"));
       return data;
+    }
+
+    function writeTerminalText(value) {
+      const combined = outputCarryRef.current + value;
+      outputCarryRef.current = "";
+      const marker = /\x1b\]777;delta-ai-status:(\d+)\x07/g;
+      let match;
+      let cursor = 0;
+      let visible = "";
+      let foundMarker = false;
+      while ((match = marker.exec(combined)) !== null) {
+        const segment = combined.slice(cursor, match.index);
+        visible += segment;
+        const task = executionTaskRef.current;
+        if (task) {
+          taskOutputRef.current += segment;
+          executionTaskRef.current = null;
+          onTaskCompleteRef.current?.({
+            ...task,
+            exitCode: Number(match[1]),
+            output: taskOutputRef.current.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "").replace(/\r/g, "").trim()
+          });
+          taskOutputRef.current = "";
+        }
+        cursor = marker.lastIndex;
+        foundMarker = true;
+      }
+      const tail = combined.slice(cursor);
+      visible += tail;
+      if (!foundMarker && visible.length > 48) {
+        outputCarryRef.current = visible.slice(-48);
+        visible = visible.slice(0, -48);
+      }
+      if (executionTaskRef.current && visible) taskOutputRef.current += visible;
+      if (visible) terminal?.write(visible);
     }
 
     function connectWebSocket() {
@@ -82,8 +127,8 @@ export default function TerminalPanel({ t, onSessionChange }) {
             // Ordinary terminal output can also begin with an opening brace.
           }
         }
-        if (typeof value === "string") terminal?.write(value);
-        else if (value instanceof ArrayBuffer) terminal?.write(new Uint8Array(value));
+        if (typeof value === "string") writeTerminalText(value);
+        else if (value instanceof ArrayBuffer) writeTerminalText(new TextDecoder().decode(value));
       };
 
       socket.onerror = () => {
@@ -225,6 +270,16 @@ export default function TerminalPanel({ t, onSessionChange }) {
           <button type="button" className="terminal-stop" onClick={interrupt} disabled={!connected}>{t.terminalStop} · Ctrl+C</button>
         </div>
       </div>
+      {executionTask && <section className="terminal-task-running" aria-live="polite">
+        {lang === "ar" ? "جارٍ تنفيذ المهمة؛ سيظهر شرحها وملخص نتيجتها هنا بعد عودة الطرفية إلى سطر الأوامر." : "Task running. Its explanation and result summary will appear here when the shell prompt returns."}
+      </section>}
+      {taskReport && <section className="terminal-task-report" aria-live="polite">
+        <h3>{lang === "ar" ? "شرح المهمة ونتيجة التنفيذ" : "Task explanation and execution result"}</h3>
+        <div className="terminal-task-field"><strong>{lang === "ar" ? "الأمر الذي نُفّذ" : "Executed command"}</strong><pre dir="ltr">{taskReport.command}</pre></div>
+        <div className="terminal-task-field"><strong>{lang === "ar" ? "شرح الأمر" : "Command explanation"}</strong><p>{taskReport.intent === "list_files" ? (lang === "ar" ? "يعرض ls قائمة الملفات والمجلدات. الخيار -l يعرض التفاصيل مثل الصلاحيات والحجم والتاريخ، والخيار -a يُظهر العناصر المخفية أيضاً." : "Lists files and directories. -l shows details such as permissions, size and date; -a includes hidden entries.") : taskReport.intent === "show_directory" ? (lang === "ar" ? "يعرض pwd المسار الكامل للمجلد الحالي الذي تعمل داخله." : "Prints the full path of the current working directory.") : taskReport.intent === "show_user" ? (lang === "ar" ? "يعرض whoami اسم حساب المستخدم الذي يشغّل الطرفية." : "Prints the account name running the terminal.") : taskReport.intent === "show_disk_usage" ? (lang === "ar" ? "يعرض df -h مساحة أنظمة الملفات بصيغة سهلة القراءة؛ النقطة تحدد نظام الملفات الذي يحتوي المجلد الحالي." : "Shows filesystem disk usage in human-readable units; the dot selects the filesystem containing the current directory.") : (taskReport.description || (lang === "ar" ? "ينفذ الأمر المقترح بعد موافقتك." : "Runs the approved proposed command."))}</p></div>
+        <div className="terminal-task-field"><strong>{lang === "ar" ? "ما الذي تم؟" : "What happened"}</strong><p className={taskReport.exitCode === 0 ? "task-result-success" : "task-result-failure"}>{taskReport.exitCode === 0 ? (lang === "ar" ? "اكتمل الأمر بنجاح ورجع رمز الخروج 0." : "The command completed successfully with exit code 0.") : (lang === "ar" ? "انتهى الأمر برمز خروج " + taskReport.exitCode + "؛ يشير ذلك إلى فشل أو نتيجة تحتاج إلى مراجعة." : "The command ended with exit code " + taskReport.exitCode + "; this indicates a failure or a result that needs review.")}</p></div>
+        <div className="terminal-task-field"><strong>{lang === "ar" ? "المخرجات التي حصلت عليها" : "Output received"}</strong><pre className="terminal-task-output" dir="ltr">{taskReport.output || (lang === "ar" ? "لم يُرجع الأمر نصاً." : "The command returned no text output.")}</pre></div>
+      </section>}
     </section>
   );
 }
