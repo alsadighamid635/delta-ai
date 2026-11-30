@@ -9,7 +9,7 @@ const TEXT = {
   ar: {
     nav:"مساحة العمل", chat:"المساعد الأمني", knowledge:"قاعدة المعرفة", local:"يعمل محلياً", terminal:"طرفية التنفيذ", terminalOffline:"جسر الطرفية غير متصل", terminalInfo:"لن يتم عرض أو تنفيذ أوامر تجريبية. ستظهر هنا أوامر Ubuntu ومخرجاتها الفعلية بعد ربط جسر Delta Terminal الآمن.", terminalWaiting:"بانتظار ربط الطرفية", terminalConnected:"جسر الطرفية المحلي متصل", terminalCommandLabel:"أمر Ubuntu", terminalCommandPlaceholder:"اكتب أمر Ubuntu ثم اضغط Enter للتنفيذ...", terminalPropose:"تنفيذ الأمر", terminalApprove:"موافقة وتنفيذ", terminalReject:"رفض", terminalPending:"بانتظار موافقتك", terminalRunning:"قيد التنفيذ", terminalCompleted:"اكتمل التنفيذ", terminalFailed:"فشل التنفيذ", terminalRejected:"تم رفض الأمر", terminalTimedOut:"انتهت مهلة التنفيذ", terminalStop:"إيقاف", terminalOutput:"المخرجات الفعلية", terminalPlannerNote:"محرك اللغة غير مهيأ بعد؛ أدخل أمر Ubuntu مباشراً. اضغط Enter للتنفيذ أو Shift + Enter لسطر جديد.", terminalNoOutput:"لا توجد مخرجات بعد", terminalError:"تعذر الاتصال بجسر الطرفية المحلي.", terminalScreenReady:"الجلسة المحلية جاهزة", terminalScreenOffline:"جسر الطرفية غير متصل", terminalNoCommands:"لا توجد أوامر بعد.", terminalEnterHint:"اكتب أمراً في الأسفل وستظهر النتيجة هنا.", terminalRunningLine:"قيد التنفيذ · الأمر يعمل الآن", terminalCompletedLine:"اكتمل التنفيذ", terminalTimedOutLine:"انتهت مهلة التنفيذ", terminalFailedLine:"فشل التنفيذ", terminalWaitingOutput:"بانتظار مخرجات العملية...", terminalEmptyOutput:"انتهت العملية دون مخرجات.", terminalBridgeHelp:"الطرفية غير متصلة. حدّث المشروع وأعد تشغيل الخادم ثم حدّث الصفحة.",
     title:"مرحباً بك في Delta AI", subtitle:"مساحة عملك المحلية للمعرفة والتحليل الأمني.",
-    ask:"كيف يمكنني مساعدتك؟", placeholder:"اكتب سؤالك عن الأمن السيبراني...", send:"إرسال",
+    ask:"كيف يمكنني مساعدتك؟", placeholder:"اكتب رسالة...", send:"إرسال",
     suggestions:["ما هو حقن SQL وكيف أحمي تطبيقي؟","اشرح مثلث أمن المعلومات CIA","كيف أستخدم Nmap ضمن نطاق مصرح؟","ما أفضل طريقة لتخزين كلمات المرور؟"],
     status:"حالة النظام", backend:"النواة المحلية", database:"قاعدة البيانات", searchEngine:"محرك البحث",
     languageModel:"نموذج اللغة", connected:"متصل", notReady:"غير متصل", notConfigured:"لم يُربط بعد",
@@ -29,7 +29,7 @@ const TEXT = {
   en: {
     nav:"Workspace", chat:"Security assistant", knowledge:"Knowledge base", local:"Local mode", terminal:"Execution terminal", terminalOffline:"Terminal bridge disconnected", terminalInfo:"No simulated commands are shown or executed. Real Ubuntu commands and output will appear here after the secure Delta Terminal Bridge is connected.", terminalWaiting:"Waiting for terminal connection", terminalConnected:"Local terminal bridge connected", terminalCommandLabel:"Ubuntu command", terminalCommandPlaceholder:"Enter a Ubuntu command and press Enter to run...", terminalPropose:"Run command", terminalApprove:"Run", terminalReject:"Reject", terminalPending:"Queued to run", terminalRunning:"Running", terminalCompleted:"Execution completed", terminalFailed:"Execution failed", terminalRejected:"Command rejected", terminalTimedOut:"Execution timed out", terminalStop:"Stop", terminalOutput:"Real command output", terminalPlannerNote:"The language engine is not configured yet; enter a Ubuntu shell command. Press Enter to run or Shift + Enter for a new line.", terminalNoOutput:"No output yet", terminalError:"Could not connect to the local terminal bridge.", terminalScreenReady:"Local session ready", terminalScreenOffline:"Terminal bridge disconnected", terminalNoCommands:"No commands yet.", terminalEnterHint:"Enter a command below and its output will appear here.", terminalRunningLine:"RUNNING · command in progress", terminalCompletedLine:"COMPLETED", terminalTimedOutLine:"TIMED OUT", terminalFailedLine:"FAILED", terminalWaitingOutput:"Waiting for process output...", terminalEmptyOutput:"Process returned no output.", terminalBridgeHelp:"Terminal bridge is offline. Update the project, restart the backend, then reload this page.",
     title:"Welcome to Delta AI", subtitle:"Your local workspace for cybersecurity knowledge and analysis.",
-    ask:"How can I help?", placeholder:"Ask a cybersecurity question...", send:"Send",
+    ask:"How can I help?", placeholder:"Message Delta AI...", send:"Send",
     suggestions:["What is SQL injection and how do I prevent it?","Explain the CIA triad","How do I use Nmap within an authorized scope?","What is the safest way to store passwords?"],
     status:"System status", backend:"Local core", database:"Database", searchEngine:"Search engine",
     languageModel:"Language model", connected:"Connected", notReady:"Not connected", notConfigured:"Not connected yet",
@@ -322,10 +322,7 @@ export default function App() {
         {page === "chat" ? <div className="chat-page">
           {messages.length === 0 ? <div className="welcome-panel">
             <h1>{t.ask}</h1>
-            <div className="suggestion-grid">{t.suggestions.map((suggestion,index) => <button className="suggestion-card" key={suggestion} onClick={() => sendMessage(suggestion)}>
-              <span className="suggestion-icon">{index === 0 ? <ShieldCheck/> : index === 1 ? <Activity/> : index === 2 ? <Terminal/> : <Cpu/>}</span>
-              <span>{suggestion}</span><ArrowUpLeft size={15} className="suggestion-arrow"/>
-            </button>)}</div>
+
           </div> : <div className="conversation-view">
             <div className="conversation-header"><div><span className="eyebrow">{t.security}</span><h1>{t.chat}</h1></div><button className="subtle-button" onClick={startNewChat}><Plus size={15}/>{t.newChat}</button></div>
             {messages.map((item,index) => <Message key={index} item={item} t={t} lang={lang}/>)}
@@ -339,7 +336,7 @@ export default function App() {
               <textarea ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => {if(event.key === "Enter" && !event.shiftKey){event.preventDefault();sendMessage();}}} placeholder={t.placeholder} rows={1} aria-label={t.placeholder}/>
               <button className="send-button" type="submit" disabled={!input.trim() || busy} aria-label={t.send}><Send size={18}/></button>
             </form>
-            <div className="composer-caption"><span>{t.responseNotice}</span><span>Shift + Enter</span></div>
+            
           </div>
         </div> : page === "knowledge" ? <div className="knowledge-page">
           <div className="page-heading"><span className="eyebrow">{t.security}</span><h1>{t.knowledge}</h1><p>{t.knowledgeDesc}</p></div>
