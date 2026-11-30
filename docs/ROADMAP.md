@@ -12,11 +12,14 @@ A capability is complete only after its tests pass, installation instructions ar
 
 Acceptance: CLI starts on supported Python, reports version and environment, persists local audit events, and does not execute discovered tools or arbitrary shell commands.
 
-## v0.2 — Platform and capability layer
+## v0.2 — Platform and capability layer (in progress)
 
-- Explicit Termux, Ubuntu, PRoot, architecture, and permission detection.
-- Structured capability report and diagnostics export.
-- Database migrations, backup, restore, and local knowledge schema.
+- [x] Initial runtime classification for native Termux, Ubuntu, and Ubuntu under PRoot.
+- [x] Distribution, effective UID, root indicator, and inherited Termux-prefix visibility in JSON diagnostics.
+- [x] Explicitly report USB access as not tested; do not infer hardware permissions from environment markers.
+- [ ] Validate detection on native Termux and Ubuntu PRoot installations.
+- [ ] Add a stable capability schema and diagnostics export.
+- [ ] Add database migrations, backup, restore, and local knowledge schema.
 
 ## v0.3 — USB / OTG discovery
 
