@@ -50,7 +50,7 @@ export default function TerminalPanel({ t }) {
       socketRef.current = socket;
 
       socket.onopen = () => {
-        socket.send(JSON.stringify({ type: "auth", token: tokenRef.current }));
+        socket.send(JSON.stringify({ type: "auth", token: tokenRef.current, replay: reconnectCount === 0 }));
       };
 
       socket.onmessage = (event) => {
