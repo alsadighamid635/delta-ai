@@ -23,6 +23,7 @@ def test_status_and_doctor_write_audit_events(monkeypatch, tmp_path, capsys):
     assert "Delta AI" in output
     assert "Read-only environment report" in output
     assert "Runtime environment:" in output
+    assert "UID scope" in output
     assert event_count() == 2
 
 
@@ -38,6 +39,7 @@ def test_one_shot_json_doctor(monkeypatch, tmp_path, capsys):
     assert "machine" in data
     assert "available_tools" in data
     assert data["environment"]["usb_access"] == "not_tested"
+    assert "does not imply Android host privileges" in data["environment"]["uid_scope"]
     assert event_count() == 1
 
 
@@ -54,6 +56,7 @@ def test_detects_ubuntu_proot_even_with_inherited_termux_prefix():
     assert result["distribution"] == "ubuntu"
     assert result["termux_prefix_visible"] is True
     assert result["usb_access"] == "not_tested"
+    assert "does not imply Android host privileges" in result["uid_scope"]
 
 
 def test_detects_native_termux():
