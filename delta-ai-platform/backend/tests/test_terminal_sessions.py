@@ -43,14 +43,14 @@ class PersistentTerminalTests(unittest.TestCase):
     def test_shell_keeps_working_directory_and_environment_between_commands(self):
         self.manager.write(
             self.session,
-            'cd /tmp; export DELTA_SESSION_TEST=249; printf "__DELTA_FIRST__%s|%s\\n" "$PWD" "$DELTA_SESSION_TEST"\\n',
+            'cd /tmp; export DELTA_SESSION_TEST=249; printf "__DELTA_FIRST__%s|%s\n" "$PWD" "$DELTA_SESSION_TEST"\n',
         )
         first = self.read_until("__DELTA_FIRST__/tmp|249")
         self.assertIn("__DELTA_FIRST__/tmp|249", first)
 
         self.manager.write(
             self.session,
-            'printf "__DELTA_SECOND__%s|%s\\n" "$PWD" "$DELTA_SESSION_TEST"\\n',
+            'printf "__DELTA_SECOND__%s|%s\n" "$PWD" "$DELTA_SESSION_TEST"\n',
         )
         second = self.read_until("__DELTA_SECOND__/tmp|249")
         self.assertIn("__DELTA_SECOND__/tmp|249", second)
@@ -58,9 +58,9 @@ class PersistentTerminalTests(unittest.TestCase):
     def test_interactive_program_can_receive_keyboard_input(self):
         self.manager.write(
             self.session,
-            'read -r delta_value; printf "__DELTA_INPUT__%s\\n" "$delta_value"\\n',
+            'read -r delta_value; printf "__DELTA_INPUT__%s\n" "$delta_value"\n',
         )
-        self.manager.write(self.session, "typed-from-terminal\\n")
+        self.manager.write(self.session, "typed-from-terminal\n")
         output = self.read_until("__DELTA_INPUT__typed-from-terminal")
         self.assertIn("__DELTA_INPUT__typed-from-terminal", output)
 
@@ -71,7 +71,7 @@ class PersistentTerminalTests(unittest.TestCase):
         import termios
 
         rows, cols, _, _ = struct.unpack(
-            "HHHH", fcntl.ioctl(self.session.master_fd, termios.TIOCGWINSZ, b"\\0" * 8)
+            "HHHH", fcntl.ioctl(self.session.master_fd, termios.TIOCGWINSZ, b"\0" * 8)
         )
         self.assertEqual((cols, rows), (110, 36))
 
