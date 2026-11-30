@@ -309,7 +309,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-leading">
           <button className="icon-button menu-toggle" onClick={() => setMobileOpen(true)} aria-label={t.menu}><Menu size={20}/></button>
-          <div className="topbar-brand"><Brand/></div>
+          <div className="topbar-brand"><strong>delta-ai</strong></div>
         </div>
         <div className="topbar-actions">
           <div className={"connection-pill" + (health.status === "ok" ? " connected" : "")}><Dot ok={health.status === "ok"}/><span>{health.status === "ok" ? t.local : t.notReady}</span></div>
