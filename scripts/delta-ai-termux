@@ -1,4 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
+# Native Termux entry point. Install with scripts/install-delta-ai-termux.sh.
 set -Eeuo pipefail
-command -v proot-distro >/dev/null 2>&1 || { echo "proot-distro is not installed in Termux." >&2; exit 1; }
-exec proot-distro login ubuntu2404 --shared-tmp -- /usr/local/bin/delta-ai "$@"
+command -v delta-ai >/dev/null 2>&1 || {
+  echo "Native Termux launcher is not installed. From the repository run: bash scripts/install-delta-ai-termux.sh" >&2
+  exit 1
+}
+exec delta-ai "$@"
