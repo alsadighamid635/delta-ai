@@ -80,15 +80,15 @@ def dispatch(command: str) -> bool:
     except ValueError as error:
         print("Invalid command syntax:", error)
         return True
-    if normalized in ("exit", "quit", "q", "خروج"):
+    if normalized in ("exit", "quit", "q"):
         print("Delta AI: session ended.")
         return False
-    if normalized in ("help", "مساعدة", "?"):
+    if normalized in ("help", "?"):
         print(HELP)
-    elif normalized in ("status", "حالة"):
+    elif normalized == "status":
         print_status()
         record_event("status")
-    elif normalized in ("doctor", "تشخيص"):
+    elif normalized == "doctor":
         print_doctor()
         record_event("doctor", "read-only host diagnostics")
     elif parts and parts[0].lower() in ("knowledge", "k"):
