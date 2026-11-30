@@ -15,17 +15,18 @@ PYTHONPATH=delta-ai-cli python3 -m delta_ai_cli --doctor --json
 - Interactive commands: `help`, `status`, `doctor`, `db`, `exit`.
 - Read-only discovery of optional tools (`adb`, `fastboot`, `nmap`, `git`, `curl`). Detected tools are never invoked.
 - Local SQLite audit log under `~/.local/share/delta-ai` or `DELTA_AI_DATA_DIR`.
-- JSON diagnostics for reproducible support reports.
+- Versioned JSON diagnostics schema (currently schema version 1).
+- Explicit diagnostics export using `delta-ai --doctor --export-diagnostics PATH`. The destination must not already exist; parent directories are not created.
 
 ## v0.2 platform detection work
 
-The development branch on `main` is extending diagnostics to identify native Termux, Ubuntu, and Ubuntu under PRoot, including distribution, effective UID, root status, and inherited visibility of the Termux prefix.
+The development on `main` identifies native Termux, Ubuntu, and Ubuntu under PRoot, including distribution, effective UID, root status, and inherited visibility of the Termux prefix.
 
-These are environment indicators, not proof of device permissions. USB access is explicitly reported as `not_tested`; no USB device is opened or queried by this detection layer. A Termux path inherited inside PRoot does not mean the process has native Termux device access.
+The JSON report separates detected tool paths from actual capabilities. External tool execution remains disabled, and USB access remains `not_tested`. These are environment indicators, not proof of device permissions. A Termux path inherited inside PRoot does not mean the process has native Termux device access.
 
 ## Safety boundary
 
-The CLI does not execute shell commands, connect to phones, scan networks, unlock bootloaders, flash firmware, erase data, or bypass device protections. Future device and execution adapters require explicit scope, bounded operations, tests, and user approval.
+The CLI does not execute shell commands, connect to phones, scan networks, unlock bootloaders, flash firmware, erase data, or bypass device protections. Diagnostics export refuses to overwrite existing files. Future device and execution adapters require explicit scope, bounded operations, tests, and user approval.
 
 ## Compatibility
 
