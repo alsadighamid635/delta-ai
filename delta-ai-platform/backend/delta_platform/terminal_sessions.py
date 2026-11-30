@@ -195,7 +195,7 @@ class PersistentTerminalManager:
             self.close_session(session_id)
 
 
-terminal_sessions = PersistentTerminalManager(settings.data_dir.parent)
+terminal_sessions = PersistentTerminalManager()
 
 
 def _require_http_token(
@@ -255,7 +255,7 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
     try:
         auth_message = await asyncio.wait_for(websocket.receive_json(), timeout=5)
         supplied = str(auth_message.get("token", "")) if isinstance(auth_message, dict) else ""
-        if auth_message.get("type") != "auth" or not secrets.compare_digest(supplied, manager.token):
+        if not isinstance(auth_message, dict) or auth_message.get("type") != "auth" or not secrets.compare_digest(supplied, manager.token):
             await websocket.close(code=1008, reason="Terminal authorization failed.")
             return
         with session.lock:
@@ -279,15 +279,26 @@ async def terminal_websocket(websocket: WebSocket, session_id: str):
             if chunk:
                 session.append_output(chunk)
                 asyncio.create_task(websocket.send_text(chunk.decode("utf-8", errors="replace")))
-            elif session.process.poll() is not None:
+            else:
+                # PTY masters commonly report EIO when the slave closes.
                 loop.remove_reader(session.master_fd)
-                asyncio.create_task(websocket.send_json({"type": "exit", "exit_code": session.process.returncode}))
+                asyncio.create_task(websocket.send_json({"type": "exit", "exit_code": session.process.poll()}))
                 stopped.set()
 
         loop.add_reader(session.master_fd, read_pty)
         try:
             while not stopped.is_set():
-                message = await websocket.receive_text()
+                receive_task = asyncio.create_task(websocket.receive_text())
+                stopped_task = asyncio.create_task(stopped.wait())
+                done, pending = await asyncio.wait(
+                    {receive_task, stopped_task},
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                for task in pending:
+                    task.cancel()
+                if stopped_task in done and stopped_task.result():
+                    break
+                message = receive_task.result()
                 payload = json.loads(message)
                 if not isinstance(payload, dict):
                     continue
