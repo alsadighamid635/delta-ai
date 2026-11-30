@@ -204,3 +204,92 @@ body,.app-shell{background:#fff;color:#202123}
   font-size: 11px;
 }
 .delta-xterm-toolbar .terminal-stop:disabled { opacity: .45; cursor: not-allowed; }
+
+
+/* Chat-originated command proposals: visible, explicit, one-time approval. */
+.terminal-runtime[hidden] { display: none !important; }
+.command-proposal {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #d9e7df;
+  border-radius: 13px;
+  background: #f8fbf9;
+}
+.command-proposal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #202923;
+  font-size: 12px;
+}
+.command-proposal-heading span {
+  padding: 3px 8px;
+  border-radius: 20px;
+  color: #176b4f;
+  background: #e5f5ed;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.command-proposal p {
+  margin: 8px 0;
+  color: #59675f;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.command-proposal pre {
+  margin: 10px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid #27362e;
+  border-radius: 8px;
+  color: #d8f4e4;
+  background: #17211b;
+  text-align: left;
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.command-proposal-hint {
+  color: #6d786f;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.command-proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.command-proposal-actions button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #202123;
+  border-radius: 9px;
+  color: #fff;
+  background: #202123;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+.command-proposal-actions button:disabled {
+  border-color: #d5d5d5;
+  color: #777;
+  background: #eee;
+  cursor: not-allowed;
+}
+.command-proposal-actions .command-reject-button {
+  border-color: #e0d6d5;
+  color: #8b3c35;
+  background: #fff;
+}
+.command-proposal-status {
+  margin-top: 11px;
+  color: #176b4f;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.command-proposal-error { color: #a53e35; }
+@media (max-width: 520px) {
+  .command-proposal { padding: 11px; }
+  .command-proposal-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .command-proposal-actions button { padding-inline: 7px; font-size: 10px; }
+}
