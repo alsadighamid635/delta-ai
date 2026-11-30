@@ -64,7 +64,6 @@ export default function TerminalPanel({ t }) {
               setStarting(false);
               setError("");
               fit?.fit();
-              terminal?.focus();
               return;
             }
             if (message.type === "exit") {
@@ -143,13 +142,15 @@ export default function TerminalPanel({ t }) {
         fit.fit();
 
         dataSubscription = terminal.onData((data) => {
-          if (socket.readyState === WebSocket.OPEN) {
+          const socket = socketRef.current;
+          if (socket?.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: "input", data }));
           }
         });
 
         resizeSubscription = terminal.onResize(({ cols, rows }) => {
-          if (socket.readyState === WebSocket.OPEN) {
+          const socket = socketRef.current;
+          if (socket?.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: "resize", cols, rows }));
           }
         });
