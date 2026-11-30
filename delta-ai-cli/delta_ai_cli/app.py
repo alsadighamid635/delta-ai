@@ -1,4 +1,4 @@
-"""Interactive local-first CLI. No arbitrary shell execution in v0.1."""
+"""Interactive local-first CLI. No arbitrary shell execution."""
 from __future__ import annotations
 
 import argparse
@@ -25,15 +25,16 @@ HELP = """Available commands:
   db         Show local database status
   exit       Exit Delta AI
 
-Safety: v0.1 does not execute operating-system commands. Device operations
-will be added behind explicit command review and user approval.
+Safety: diagnostics are read-only. External commands and device operations
+are not executed automatically and require a later approval-controlled adapter.
 """
 
 
 def print_status() -> None:
     info = collect()
     print("Delta AI", __version__)
-    print("Platform : {0} {1}".format(info["os"], info["release"]))
+    print("Platform :", info["environment"]["runtime"])
+    print("OS       : {0} {1}".format(info["os"], info["release"]))
     print("Machine  : {0} ({1})".format(info["machine"], info["python_bits"]))
     print("Python   :", info["python"])
     print("Data     :", data_dir())
@@ -41,13 +42,21 @@ def print_status() -> None:
 
 def print_doctor() -> None:
     info = collect()
+    environment = info["environment"]
     print("Read-only environment report")
     for key in ("os", "release", "machine", "python", "python_bits"):
         print("{0:12}: {1}".format(key, info[key]))
+    print("\nRuntime environment:")
+    print("  Runtime          :", environment["runtime"])
+    print("  Distribution     :", environment["distribution_name"])
+    print("  Effective UID    :", environment["effective_uid"])
+    print("  Running as root  :", environment["is_root"])
+    print("  Termux path seen :", environment["termux_prefix_visible"])
+    print("  USB access       :", environment["usb_access"])
     print("\nOptional tools (presence only; none are executed):")
     for name, path in info["available_tools"].items():
         print("  {0:10} {1}".format(name, path or "not installed"))
-    print("\nUSB: ", info["usb_note"])
+    print("\nUSB note:", info["usb_note"])
 
 
 def dispatch(command: str) -> bool:
@@ -90,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(BANNER)
     print("Version:", __version__, "| Data:", data_dir())
-    print("Type 'help' for commands. This release performs read-only diagnostics only.\n")
+    print("Type 'help' for commands. Diagnostics are read-only.\n")
     while True:
         try:
             command = input("DELTA > ")
