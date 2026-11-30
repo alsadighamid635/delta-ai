@@ -63,6 +63,8 @@ class CommandIntentModel:
         tokens = tokenize(text)
         if not tokens:
             return self._unknown("لم أتعرف على كلمات كافية في الطلب.")
+        if not any(token in self.vocabulary for token in tokens):
+            return self._unknown("لا توجد كلمات معروفة في هذا الطلب. لن أقترح أمراً.")
 
         vocab_size = max(1, len(self.vocabulary))
         total_examples = sum(self.example_counts.values())
