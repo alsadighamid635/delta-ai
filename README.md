@@ -1,134 +1,79 @@
 # Delta AI
 
-**Delta AI is an independent, local-first cybersecurity workspace.** The first release is a responsive Progressive Web App for phones, tablets, laptops, and desktop browsers, backed by a local Python API and SQLite knowledge store.
+**Delta AI is a local-first Android repair and cybersecurity assistant.** Its primary interface is a native command-line application for Ubuntu and Termux. The core is designed to work offline after installation; internet access is used for source-code updates and optional tool/documentation downloads, not as a runtime dependency.
 
-## Current release: v0.1 foundation
+## Current implementation: CLI foundation v0.1.0
 
-- Responsive React PWA with Arabic/English interface and RTL/LTR layouts.
-- Installable app shell where the browser supports PWA installation.
-- Local FastAPI service and SQLite knowledge database.
-- Local full-text knowledge retrieval (SQLite FTS5, with a fallback).
-- Bundled starter cybersecurity notes covering the CIA triad, SQL injection prevention, password storage, authorized Nmap use, and patch management.
-- Service worker caches static app resources only. API responses, conversations, and knowledge results are not cached by the service worker.
-- The current chat is transparent local retrieval. **A generative language model has not yet been connected or trained.**
+- Dependency-free Python CLI using the Python standard library.
+- Local SQLite audit log; no hosted database.
+- Read-only platform and optional-tool discovery for ADB, Fastboot, Nmap, Git, and curl.
+- Interactive commands: `help`, `status`, `doctor`, `db`, and `exit`.
+- JSON diagnostics for reproducible environment reports.
+- No API keys, hosted AI services, pretrained model weights, or Node.js requirement.
 
-## Quick start
+This is a foundation release, not yet a phone-repair toolkit or vulnerability scanner. It does not execute shell commands or initiate network scans.
 
-### 1. Start the local backend
+## Install and run
 
-```bash
-cd delta-ai-platform/backend
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-PYTHONPATH=. python -m delta_platform
-```
+Detailed, separate instructions for Ubuntu and native Termux are in [docs/CLI_INSTALL.md](docs/CLI_INSTALL.md).
 
-The API listens on `127.0.0.1:8765`. The default data directory is `~/.local/share/delta-ai`. You can override it with `DELTA_AI_DATA_DIR`.
-
-### One-command startup (Ubuntu and Termux)
-
-After the initial project setup and dependency installation, install the short command once.
-
-**Inside Ubuntu** (the project is at `/root/delta-ai`):
+Quick start from an existing checkout:
 
 ```bash
-cd /root/delta-ai && git pull --ff-only origin main && bash scripts/install-delta-ai-ubuntu.sh
+# Ubuntu
+bash scripts/install-delta-ai-ubuntu.sh
+
+# Termux (native; run instead of the Ubuntu command)
+bash scripts/install-delta-ai-termux.sh
 ```
 
-After that, from any Ubuntu directory, start the application with:
+Then from any directory:
 
 ```bash
 delta-ai
 ```
 
-**Inside Termux** (one-time wrapper installation):
+Verify the installation:
 
 ```bash
-mkdir -p "$PREFIX/bin" && curl -fsSL https://raw.githubusercontent.com/alsadighamid635/delta-ai/main/scripts/delta-ai-termux -o "$PREFIX/bin/delta-ai" && chmod 755 "$PREFIX/bin/delta-ai"
+delta-ai --version
+delta-ai --doctor
+delta-ai --doctor --json
 ```
 
-Then type `delta-ai` from any Termux directory. The wrapper enters the existing `ubuntu2404` proot and starts the same Ubuntu launcher.
+The launcher checks for local Git changes before updating `main`, uses fast-forward-only pulls, and re-executes the refreshed launcher. It never resets or overwrites uncommitted work. For an intentional offline start: `DELTA_AI_SKIP_UPDATE=1 delta-ai`.
 
-The launcher checks for a clean Git working tree and fast-forwards `main` before starting. It never overwrites uncommitted changes. It rebuilds the PWA only when its source files are newer than the built interface, then starts the local backend. Keep the terminal open and press `Ctrl+C` there to stop the server. If the server is already healthy, the launcher reports that instead of starting a duplicate process.
+## Architecture direction
 
-For a deliberate offline start without checking GitHub, use `DELTA_AI_SKIP_UPDATE=1 delta-ai` inside Ubuntu.
+```text
+CLI (Ubuntu / Termux)
+        |
+Delta AI Core
+  |      |       |
+Language  Local DB  Policy & Approval
+Engine    SQLite   Execution Audit
+  |      |       |
+Android adapters   Cybersecurity adapters
+ADB / Fastboot     Discovery / Analysis
+USB bridge         Evidence / Reports
+```
 
-### 2. Build the PWA
+A graphical interface may be added later as an optional local client. It will reuse the same core and will not be required to run the system.
 
-In another terminal:
+## Safety principles
+
+- Every state-changing system operation requires explicit user approval.
+- v0.1 runs no arbitrary shell commands and performs no active network scan.
+- No FRP bypass, account-lock circumvention, or anti-theft evasion.
+- No automatic bootloader unlock, firmware flashing, factory reset, or data wipe.
+- Device and network testing must be authorized and scoped.
+- PRoot does not automatically grant Android USB-host access; physical OTG support must be tested separately.
+- Existing legacy applications and databases are retained while migration is planned and validated.
+
+## Development and tests
 
 ```bash
-cd delta-ai-platform/frontend
-npm install
-npm run build
+PYTHONPATH=delta-ai-cli python3 -m pytest -q delta-ai-cli/tests
 ```
 
-Restart the backend after building. It automatically serves `delta-ai-platform/frontend/dist` when that directory exists. Open:
-
-```text
-http://127.0.0.1:8765
-```
-
-For frontend development, run `npm run dev` in the frontend directory. Vite serves port 5173 and proxies API calls to the backend at port 8765.
-
-## Device support
-
-- **Phones:** responsive narrow layout, touch-sized controls, safe-area spacing, and a slide-out navigation drawer.
-- **Tablets:** adaptive content width and navigation.
-- **Laptops/desktops:** persistent sidebar and centered workspace with wide-screen constraints.
-- **Installable PWA:** use the browser's install action on localhost or HTTPS when supported.
-
-The UI is designed for these screen classes. Physical device/browser testing remains necessary before claiming certification across all devices.
-
-## Local-first architecture
-
-```text
-Phone / Tablet / Laptop browser (PWA)
-                 |
-          Local FastAPI API
-                 |
-       Chat + Knowledge services
-                 |
-           SQLite / FTS5
-
-Future integration:
-Delta Terminal Bridge (separate local process)
-Termux runner / Ubuntu proot runner
-Local language model (research track)
-```
-
-See:
-- [Product vision](docs/PRODUCT_VISION.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Execution security](docs/EXECUTION_SECURITY.md)
-- [Roadmap](docs/ROADMAP.md)
-- [PWA setup and limitations](delta-ai-platform/frontend/README.md)
-
-## Project areas
-
-- `delta-ai-platform/backend`: new local-first API and SQLite core.
-- `delta-ai-platform/frontend`: new responsive PWA.
-- `delta-ai/`: existing local CLI engine, preserved during migration.
-- `delta-ai-web/`: legacy web application, preserved for compatibility and data migration planning.
-
-No existing databases or legacy application data are removed by the v0.1 foundation.
-
-## Security and limitations
-
-- The backend binds to loopback (`127.0.0.1`) by default.
-- Do not expose it to a LAN or the public internet without adding and reviewing authentication, origin controls, and transport security.
-- The PWA service worker does not cache API requests.
-- Trained command requests are routed to a one-time proposal and an explicit approval step before they are sent to the attached local PTY.
-- The model only proposes commands from its fixed training catalogue; it does not generate arbitrary shell commands.
-- The direct legacy command endpoint is disabled.
-- proot is not a complete security sandbox.
-- The local language model is not yet available; no hosted LLM or pretrained weights are silently used.
-
-## Development checks
-
-GitHub Actions runs:
-- Python backend unit tests.
-- Production build of the responsive PWA.
-
-A passing CI build does not replace testing on physical phones, tablets, and desktop browsers.
+See [Product Vision](docs/PRODUCT_VISION.md), [Architecture](docs/ARCHITECTURE.md), [Execution Security](docs/EXECUTION_SECURITY.md), [Roadmap](docs/ROADMAP.md), and [CLI Installation](docs/CLI_INSTALL.md).
