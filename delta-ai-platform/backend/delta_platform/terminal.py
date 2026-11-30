@@ -293,11 +293,16 @@ def terminal_state(_: None = Depends(_require_token)):
 
 
 @router.post("/execute")
-def execute_command(payload: ProposalRequest, _: None = Depends(_require_token)):
-    try:
-        return manager.execute(payload.command)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+def execute_command(_: None = Depends(_require_token)):
+    """Disable the legacy direct-execution route.
+
+    Model-proposed commands must use the one-time approval endpoint in api.py,
+    which writes only a command from the trained catalogue to an attached PTY.
+    """
+    raise HTTPException(
+        status_code=410,
+        detail="Direct command execution is disabled. Use the chat proposal and explicit approval flow.",
+    )
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
