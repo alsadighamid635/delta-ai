@@ -175,7 +175,8 @@ function TerminalPanel({ t }) {
       </div>)}
       <form className="terminal-command-form" onSubmit={propose}>
         <label htmlFor="delta-terminal-command">{t.terminalCommandLabel}</label>
-        <textarea id="delta-terminal-command" rows={2} value={command} onChange={(event) => setCommand(event.target.value)} placeholder={t.terminalCommandPlaceholder} disabled={!connected || busy}/>
+        <textarea id="delta-terminal-command" rows={2} value={command} onChange={(event) => setCommand(event.target.value)} placeholder={t.terminalCommandPlaceholder} disabled={busy} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="enter" aria-describedby="delta-terminal-input-help"/>
+        <p id="delta-terminal-input-help" className="terminal-input-help">{connected ? t.terminalPlannerNote : t.terminalOffline + " — " + t.terminalPlannerNote}</p>
         <button type="submit" disabled={!connected || busy || !command.trim()}>{t.terminalPropose}</button>
       </form>
       {error && connected && <div className="terminal-error">{error}</div>}
