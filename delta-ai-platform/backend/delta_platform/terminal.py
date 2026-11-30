@@ -105,7 +105,7 @@ class TerminalManager:
     def propose(self, command: str) -> dict[str, Any]:
         self.validate_command(command)
         with self._lock:
-            if any(item["status"] == "running" for item in self._items.values()):
+            if any(item["status"] in {"starting", "running"} for item in self._items.values()):
                 raise RuntimeError("A terminal command is already running.")
             item = {
                 "id": uuid.uuid4().hex,
@@ -279,7 +279,12 @@ def _require_local_ui(request: Request, x_delta_client: str | None = Header(defa
         raise HTTPException(status_code=503, detail="Terminal bridge disabled unless the server binds to loopback.")
 
 
-def _require_token(authorization: str | None = Header(default=None)) -> None:
+def _require_token(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    x_delta_client: str | None = Header(default=None),
+) -> None:
+    _require_local_ui(request, x_delta_client)
     supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
     if not supplied or not secrets.compare_digest(supplied, manager.token):
         raise HTTPException(status_code=401, detail="Terminal authorization required.")
@@ -290,7 +295,7 @@ def terminal_bootstrap(request: Request, _: None = Depends(_require_local_ui)):
     return {"token": manager.token}
 
 
-@router.get("/state")
+@router.post("/state")
 def terminal_state(_: None = Depends(_require_token)):
     return manager.state()
 
